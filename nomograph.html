@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pressure-Temperature Nomograph</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    color: #333;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  h1 {
+    font-size: 1.5rem;
+    margin-top: 0;
+    border-bottom: 2px solid #0056b3;
+    padding-bottom: 10px;
+    color: #0056b3;
+  }
+  .description {
+    margin-bottom: 20px;
+    line-height: 1.5;
+    color: #555;
+  }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .controls {
+    flex: 1;
+    min-width: 320px;
+  }
+  .plot-area {
+    flex: 2;
+    min-width: 400px;
+    display: flex;
+    flex-direction: column;
+  }
+  .form-group {
+    margin-bottom: 15px;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+  input[type="number"] {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    background-color: #fff;
+  }
+  button {
+    background-color: #0056b3;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: 600;
+    transition: background-color 0.2s;
+  }
+  button:hover {
+    background-color: #004494;
+  }
+  .results {
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+  }
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 10px;
+    background-color: #f1f3f5;
+    border-radius: 4px;
+    border-left: 4px solid #adb5bd;
+  }
+  .result-item strong {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  .result-trouton { border-left-color: #3498db; }
+  .result-water { border-left-color: #e74c3c; }
+  .result-methane { border-left-color: #9b59b6; }
+  .result-the { border-left-color: #2ecc71; background-color: #e8f8f5; }
+  
+  canvas {
+    width: 100% !important;
+    height: 500px !important;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Pressure-Temperature Nomograph</h1>
+  <div class="description">
+    <p>Estimate the boiling point of a compound under vacuum or atmospheric pressure. This tool is based on the Clausius-Clapeyron equation and provides multiple models for the entropy of vaporization (Trouton's Rule, Trouton-Hildebrand-Everett Rule, and limits for water/methane) to give an estimate of the calculation's uncertainty, as described by Goodman et al. (2000).</p>
+  </div>
+  <div class="layout">
+    <div class="controls">
+      <div class="form-group">
+        <label>Known Boiling Point</label>
+        <div class="input-row">
+          <input type="number" id="init-temp" step="any" value="100">
+          <select id="init-temp-unit">
+            <option value="C">&deg;C</option>
+            <option value="K">K</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Known Pressure</label>
+        <div class="input-row">
+          <input type="number" id="init-press" step="any" value="1013.25">
+          <select id="init-press-unit">
+            <option value="mbar">mbar</option>
+            <option value="Torr">Torr / mmHg</option>
+            <option value="kPa">kPa</option>
+            <option value="atm">atm</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Target Pressure (for calculation)</label>
+        <div class="input-row">
+          <input type="number" id="target-press" step="any" value="20">
+          <select id="target-press-unit">
+            <option value="mbar">mbar</option>
+            <option value="Torr">Torr / mmHg</option>
+            <option value="kPa">kPa</option>
+            <option value="atm">atm</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="calculate()">Calculate & Update Plot</button>
+      
+      <div class="results" id="results" style="display: none;">
+        <label style="margin-bottom: 10px;">Calculated Boiling Point at Target Pressure:</label>
+        <div class="result-item result-the" title="Trouton-Hildebrand-Everett Rule - generally the most accurate for typical organic molecules">
+          <span>T-H-E Rule (Recommended):</span>
+          <strong id="res-the">--</strong>
+        </div>
+        <div class="result-item result-trouton">
+          <span>Trouton's Rule:</span>
+          <strong id="res-trouton">--</strong>
+        </div>
+        <div class="result-item result-water" title="Use if the substance has strong hydrogen bonding">
+          <span>Water-like (H-bonding):</span>
+          <strong id="res-water">--</strong>
+        </div>
+        <div class="result-item result-methane" title="Use if the substance is small and non-polar">
+          <span>Methane-like (Non-polar):</span>
+          <strong id="res-methane">--</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div class="plot-area">
+      <canvas id="nomographChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Physical constants
+  const R = 8.314462618; // J / (K mol)
+  
+  // Standard atmospheric pressure in various units
+  const atm_kPa = 101.325;
+  const atm_Torr = 760;
+  const atm_mbar = 1013.25;
+  const atm_atm = 1;
+
+  let chart = null;
+
+  function toKelvin(t, unit) {
+    return unit === 'C' ? t + 273.15 : t;
+  }
+
+  function fromKelvin(t, unit) {
+    return unit === 'C' ? t - 273.15 : t;
+  }
+
+  function getAtmPressure(unit) {
+    switch(unit) {
+      case 'kPa': return atm_kPa;
+      case 'Torr': return atm_Torr;
+      case 'mbar': return atm_mbar;
+      case 'atm': return atm_atm;
+      default: return atm_mbar;
+    }
+  }
+
+  // Calculate T_b (boiling point at 1 atm in K) from known (T1, p1)
+  function calculateTb(T1, p_ratio, S_vap) {
+    return T1 * (1 - (R / S_vap) * Math.log(p_ratio));
+  }
+
+  // T-H-E Rule explicitly solves for T_b using Newton-Raphson
+  function calculateTb_THE(T1, p_ratio) {
+    let Tb = calculateTb(T1, p_ratio, 85); // Initial guess using Trouton
+    for (let i = 0; i < 20; i++) {
+      let f = Math.log(p_ratio) + (4.4 + Math.log(Tb)) * (Tb / T1 - 1);
+      let df = (1 / T1 - 1 / Tb) + (4.4 + Math.log(Tb)) / T1;
+      let dTb = f / df;
+      Tb -= dTb;
+      if (Math.abs(dTb) < 1e-5) break;
+    }
+    return Tb;
+  }
+
+  // Calculate T at target pressure given T_b and S_vap
+  function getT_at_p(Tb, p_ratio, S_vap) {
+    return Tb / (1 - (R / S_vap) * Math.log(p_ratio));
+  }
+
+  function calculate() {
+    const T1_input = parseFloat(document.getElementById('init-temp').value);
+    const T1_unit = document.getElementById('init-temp-unit').value;
+    const p1_input = parseFloat(document.getElementById('init-press').value);
+    const p1_unit = document.getElementById('init-press-unit').value;
+    
+    const p2_input = parseFloat(document.getElementById('target-press').value);
+    const p2_unit = document.getElementById('target-press-unit').value;
+
+    if (isNaN(T1_input) || isNaN(p1_input) || isNaN(p2_input)) {
+      alert("Please enter valid numerical values.");
+      return;
+    }
+    if (p1_input <= 0 || p2_input <= 0) {
+      alert("Pressure must be strictly greater than 0.");
+      return;
+    }
+    const T1 = toKelvin(T1_input, T1_unit);
+    if (T1 <= 0) {
+      alert("Temperature must be above absolute zero.");
+      return;
+    }
+
+    const p_atm1 = getAtmPressure(p1_unit);
+    const p_ratio1 = p1_input / p_atm1;
+
+    // Calculate Tb (at 1 atm) for each model
+    const Tb_trouton = calculateTb(T1, p_ratio1, 85);
+    const Tb_water = calculateTb(T1, p_ratio1, 109);
+    const Tb_methane = calculateTb(T1, p_ratio1, 73);
+    const Tb_the = calculateTb_THE(T1, p_ratio1);
+
+    // Calculate Target Temperatures
+    const p_atm2 = getAtmPressure(p2_unit);
+    const p_ratio2 = p2_input / p_atm2;
+
+    const T2_trouton = getT_at_p(Tb_trouton, p_ratio2, 85);
+    const T2_water = getT_at_p(Tb_water, p_ratio2, 109);
+    const T2_methane = getT_at_p(Tb_methane, p_ratio2, 73);
+    const T2_the = getT_at_p(Tb_the, p_ratio2, R * (4.4 + Math.log(Tb_the)));
+
+    const res_unit_str = T1_unit === 'C' ? '&deg;C' : 'K';
+
+    document.getElementById('res-trouton').innerHTML = `${fromKelvin(T2_trouton, T1_unit).toFixed(1)} ${res_unit_str}`;
+    document.getElementById('res-water').innerHTML = `${fromKelvin(T2_water, T1_unit).toFixed(1)} ${res_unit_str}`;
+    document.getElementById('res-methane').innerHTML = `${fromKelvin(T2_methane, T1_unit).toFixed(1)} ${res_unit_str}`;
+    document.getElementById('res-the').innerHTML = `${fromKelvin(T2_the, T1_unit).toFixed(1)} ${res_unit_str}`;
+    
+    document.getElementById('results').style.display = 'block';
+
+    updatePlot(Tb_trouton, Tb_water, Tb_methane, Tb_the, p1_unit, T1_unit, T1_input, p1_input, p2_input, p2_unit);
+  }
+
+  function updatePlot(Tb_trouton, Tb_water, Tb_methane, Tb_the, p_unit, T_unit, T1_orig, p1_orig, p2_orig, p2_unit) {
+    const p_atm = getAtmPressure(p_unit);
+    
+    // We want a range of pressures on the chart, e.g. from 0.001 * p_atm to 2 * p_atm
+    let min_p_plot = p_atm * 0.0001;
+    let max_p_plot = p_atm * 2;
+
+    // Adjust boundaries to ensure the input and target points are visible
+    const p2_in_p1_units = p2_orig * (p_atm / getAtmPressure(p2_unit));
+    min_p_plot = Math.min(min_p_plot, p1_orig * 0.5, p2_in_p1_units * 0.5);
+    max_p_plot = Math.max(max_p_plot, p1_orig * 1.5, p2_in_p1_units * 1.5);
+    
+    const data_trouton = [];
+    const data_water = [];
+    const data_methane = [];
+    const data_the = [];
+    
+    const num_points = 150;
+    const log_p_min = Math.log(min_p_plot);
+    const log_p_max = Math.log(max_p_plot);
+    
+    for (let i = 0; i <= num_points; i++) {
+      let p = Math.exp(log_p_min + (log_p_max - log_p_min) * (i / num_points));
+      let p_rat = p / p_atm;
+      
+      let t_tr = fromKelvin(getT_at_p(Tb_trouton, p_rat, 85), T_unit);
+      let t_wa = fromKelvin(getT_at_p(Tb_water, p_rat, 109), T_unit);
+      let t_me = fromKelvin(getT_at_p(Tb_methane, p_rat, 73), T_unit);
+      let t_the = fromKelvin(getT_at_p(Tb_the, p_rat, R * (4.4 + Math.log(Tb_the))), T_unit);
+      
+      // Keep only physically meaningful points (above absolute zero)
+      if (getT_at_p(Tb_trouton, p_rat, 85) > 0) data_trouton.push({x: t_tr, y: p});
+      if (getT_at_p(Tb_water, p_rat, 109) > 0) data_water.push({x: t_wa, y: p});
+      if (getT_at_p(Tb_methane, p_rat, 73) > 0) data_methane.push({x: t_me, y: p});
+      if (getT_at_p(Tb_the, p_rat, R * (4.4 + Math.log(Tb_the))) > 0) data_the.push({x: t_the, y: p});
+    }
+
+    if (chart) {
+      chart.destroy();
+    }
+
+    const t_the_target = fromKelvin(getT_at_p(Tb_the, p2_in_p1_units / p_atm, R * (4.4 + Math.log(Tb_the))), T_unit);
+
+    const ctx = document.getElementById('nomographChart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        datasets: [
+          {
+            label: 'T-H-E Rule',
+            data: data_the,
+            borderColor: '#2ecc71',
+            borderWidth: 3,
+            fill: false,
+            pointRadius: 0,
+            tension: 0.1
+          },
+          {
+            label: "Trouton's Rule",
+            data: data_trouton,
+            borderColor: '#3498db',
+            borderWidth: 2,
+            fill: false,
+            pointRadius: 0,
+            tension: 0.1
+          },
+          {
+            label: 'Water-like',
+            data: data_water,
+            borderColor: '#e74c3c',
+            borderWidth: 1.5,
+            borderDash: [5, 5],
+            fill: false,
+            pointRadius: 0,
+            tension: 0.1
+          },
+          {
+            label: 'Methane-like',
+            data: data_methane,
+            borderColor: '#9b59b6',
+            borderWidth: 1.5,
+            borderDash: [5, 5],
+            fill: false,
+            pointRadius: 0,
+            tension: 0.1
+          },
+          {
+            label: 'Known Point',
+            data: [{x: T1_orig, y: p1_orig}],
+            backgroundColor: '#34495e',
+            borderColor: '#34495e',
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            showLine: false
+          },
+          {
+            label: 'Target (T-H-E)',
+            data: [{x: t_the_target, y: p2_in_p1_units}],
+            backgroundColor: '#e67e22',
+            borderColor: '#e67e22',
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointStyle: 'rectRot',
+            showLine: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'nearest',
+          axis: 'x',
+          intersect: false
+        },
+        scales: {
+          x: {
+            type: 'linear',
+            position: 'bottom',
+            title: {
+              display: true,
+              text: `Boiling Point (${T_unit === 'C' ? '°C' : 'K'})`,
+              font: { weight: 'bold' }
+            }
+          },
+          y: {
+            type: 'logarithmic',
+            title: {
+              display: true,
+              text: `Pressure (${p_unit})`,
+              font: { weight: 'bold' }
+            },
+            min: min_p_plot,
+            max: max_p_plot
+          }
+        },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return `${context.dataset.label}: T = ${context.parsed.x.toFixed(1)}, P = ${context.parsed.y.toPrecision(4)}`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Initial calculation and plot on load
+  window.onload = calculate;
+</script>
+</body>
+</html>
