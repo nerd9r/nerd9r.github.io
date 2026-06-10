@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FFG Timesheet Generator</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM CDNs (Production Build) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel Standalone CDN (to compile JSX on-the-fly) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- ExcelJS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  
+  <!-- Custom CSS for beautiful UI touches -->
+  <style>
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+    /* Simple spin animation for loading */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spin 3s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+  <!-- Core HTML App Container -->
+  <div id="root" class="flex-grow flex flex-col">
+    <!-- Fallback while React loads -->
+    <div class="flex-grow flex flex-col items-center justify-center p-8 text-center">
+      <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+      <h2 class="text-xl font-bold text-slate-700">Timesheet Generator wird geladen...</h2>
+      <p class="text-sm text-slate-500 mt-2">Bitte warten Sie einen Augenblick, während die Bibliotheken initialisiert werden.</p>
+    </div>
+  </div>
+
+  <!-- React Code with Babel Compiler -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- Austrian Holiday Calculator (Gregorian Calendar Easter-Based) ---
+    function getEasterSunday(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function getAustrianHolidays(year) {
+      const holidays = [
+        { date: `${year}-01-01`, name: "Neujahr" },
+        { date: `${year}-01-06`, name: "Heilige Drei Könige" },
+        { date: `${year}-05-01`, name: "Staatsfeiertag" },
+        { date: `${year}-08-15`, name: "Mariä Himmelfahrt" },
+        { date: `${year}-10-26`, name: "Nationalfeiertag" },
+        { date: `${year}-11-01`, name: "Allerheiligen" },
+        { date: `${year}-12-08`, name: "Mariä Empfängnis" },
+        { date: `${year}-12-25`, name: "Christtag" },
+        { date: `${year}-12-26`, name: "Stefanitag" }
+      ];
+
+      const easter = getEasterSunday(year);
+      
+      const addHoliday = (daysOffset, name) => {
+        const d = new Date(easter);
+        d.setDate(d.getDate() + daysOffset);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        holidays.push({ date: `${yyyy}-${mm}-${dd}`, name });
+      };
+
+      addHoliday(1, "Ostermontag");
+      addHoliday(39, "Christi Himmelfahrt");
+      addHoliday(50, "Pfingstmontag");
+      addHoliday(60, "Fronleichnam");
+
+      return holidays;
+    }
+
+    // Default Activity Pool Configurations
+    const DEFAULT_DESCRIPTION_POOLS = {
+      0: [
+        "Literaturrecherche zu Projektzielen",
+        "Analyse des Stands der Technik",
+        "Definition der Systemanforderungen",
+        "Erstellung des ersten Konzeptentwurfs",
+        "Anforderungsanalyse und Dokumentation",
+        "Schnittstellendefinition und Abstimmung"
+      ],
+      1: [
+        "Chemische Synthese von Intermediaten",
+        "Chromatographische Aufreinigung",
+        "Säulenchromatographie",
+        "Präparative HPLC-Trennungen",
+        "Optimierung der Syntheseausbeute",
+        "Analytische Charakterisierung der Fraktionen",
+        "Charakterisierung",
+        "Substanzanalyse"
+      ],
+      2: [
+        "Präparation von Trägermaterialien",
+        "Immobilisierungsversuche an Polymeren",
+        "Optimierung der Kupplungseffizienz",
+        "Evaluierung der Bindungskapazität",
+        "Immobilisierung von Proteinen",
+        "Waschprotokolle optimieren",
+        "Immobilisierungsversuche",
+        "Trägerkonditionierung"
+      ],
+      3: [
+        "Parameterstudien zur Reaktionsführung",
+        "Optimierung von Temperatur und pH-Wert",
+        "Kinetische Messungen",
+        "Datenanalyse der Syntheseparameter",
+        "Statistische Versuchsplanung (DoE)",
+        "Stabilitätsuntersuchungen",
+        "Optimierung der Parameter"
+      ],
+      4: [
+        "Auswertung analytischer Messdaten (NMR, LCMS)",
+        "Spektreninterpretation",
+        "Auswertung von Chromatogrammen",
+        "Strukturaufklärung von Nebenprodukten",
+        "Vergleich von Messdaten mit Referenzen",
+        "Messprotokolle dokumentieren",
+        "Auswertung Analysedaten (NMR und LCMS)",
+        "Auswertung der Daten"
+      ],
+      5: [
+        "Labelling von Precursorn",
+        "Synthese von Precursor 1",
+        "Synthese von Precursor 2",
+        "Markierungsausbeute bestimmen",
+        "Qualitätskontrolle der markierten Verbindungen",
+        "Aufreinigung markierter Substanzen",
+        "Labelling vorversuche",
+        "Organische Synthese"
+      ]
+    };
+
+    const MONTHS = [
+      "Januar", "Februar", "März", "April", "Mai", "Juni",
+      "Juli", "August", "September", "Oktober", "November", "Dezember"
+    ];
+
+    // Helper to compute stats for 12 months based on a Project Start Date
+    function getProjectYearStats(startYear, startMonth, vacationDict, holidaysList) {
+      const stats = [];
+      let totalNetDays = 0;
+      let totalWorkDays = 0;
+      let totalHolidays = 0;
+      let totalVacations = 0;
+
+      for (let idx = 0; idx < 12; idx++) {
+        let m = startMonth + idx;
+        let y = startYear;
+        if (m > 12) {
+          m = m - 12;
+          y = y + 1;
+        }
+
+        const monthKey = `${y}-${String(m).padStart(2, '0')}`;
+        const vDays = vacationDict[monthKey] || [];
+
+        const date = new Date(y, m, 0);
+        const totalDays = date.getDate();
+        let workDays = 0;
+        let holidayCount = 0;
+
+        for (let d = 1; d <= totalDays; d++) {
+          const currentDate = new Date(y, m - 1, d);
+          const dayOfWeekNum = currentDate.getDay(); // 0 = Sun, 6 = Sat
+          const isWeekend = dayOfWeekNum === 0 || dayOfWeekNum === 6;
+
+          const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isHoliday = holidaysList.some(h => h.date === dateStr);
+
+          if (isHoliday && !isWeekend) {
+            holidayCount++;
+          }
+
+          if (!isWeekend && !isHoliday) {
+            workDays++;
+          }
+        }
+
+        const netDays = Math.max(0, workDays - vDays.length);
+        stats.push({
+          projectMonthIdx: idx,
+          year: y,
+          month: m,
+          monthName: MONTHS[m - 1],
+          monthKey,
+          workDays,
+          holidays: holidayCount,
+          vacationDays: vDays.length,
+          netDays,
+          totalDays
+        });
+
+        totalWorkDays += workDays;
+        totalHolidays += holidayCount;
+        totalVacations += vDays.length;
+        totalNetDays += netDays;
+      }
+
+      return {
+        stats,
+        totalWorkDays,
+        totalHolidays,
+        totalVacations,
+        totalNetDays
+      };
+    }
+
+    // --- Main React Component ---
+    function App() {
+      // --- Global Reporting Start State ---
+      const [projectStartMonth, setProjectStartMonth] = useState(7); // Default: July (7)
+      const [projectStartYear, setProjectStartYear] = useState(2025); // Default: 2025
+      const [projectActiveIndex, setProjectActiveIndex] = useState(0); // 0 to 11 representing the 12 project months
+
+      // Form / Metadata State
+      const [employeeName, setEmployeeName] = useState("Dummy name 1");
+      const [projectLeaderName, setProjectLeaderName] = useState("Dummy name 2");
+      const [projectName, setProjectName] = useState("PetName");
+      const [projectNumber, setProjectNumber] = useState("NUMBERE001");
+
+      // Hours Mode state
+      const [hourMode, setHourMode] = useState("annual"); // "annual" or "monthly"
+      const [annualTargetHours, setAnnualTargetHours] = useState(1600); // Strict integer default
+      const [manualTargetHours, setManualTargetHours] = useState(143); // Integer default
+
+      // Work Package Configuration State
+      const [wpNames, setWpNames] = useState([
+        "Arbeitspaket 1", "Arbeitspaket 2", "Arbeitspaket 3",
+        "Arbeitspaket 4", "Arbeitspaket 5", "Arbeitspaket 6"
+      ]);
+      const [wpPercentages, setWpPercentages] = useState([0, 30, 20, 50, 0, 0]);
+      const [wpPools, setWpPools] = useState(DEFAULT_DESCRIPTION_POOLS);
+      const [activeTab, setActiveTab] = useState("project"); // project, wps, pools, calendar, annualOverview
+
+      // Vacation Days State - Dictionary mapping "YYYY-MM" -> array of day numbers
+      const [vacationDict, setVacationDict] = useState({
+        "2025-08": [11, 12, 13, 14, 15], // Pre-populate 1 week in August
+        "2025-12": [22, 23, 24, 25, 29, 30, 31] // Pre-populate Christmas week
+      });
+
+      // Timesheet Grid State - Dictionary mapping "YYYY-MM" -> grid array
+      const [yearlyTimesheets, setYearlyTimesheets] = useState({});
+      const [editingCell, setEditingCell] = useState(null); // { day, type: 'wp' | 'desc', wpIndex?: number }
+      
+      // Calculate Holidays dynamically for BOTH active calendar years (startYear and startYear+1)
+      const holidays = useMemo(() => {
+        const y1Holidays = getAustrianHolidays(projectStartYear);
+        const y2Holidays = getAustrianHolidays(projectStartYear + 1);
+        const combined = [...y1Holidays];
+        y2Holidays.forEach(h => {
+          if (!combined.some(c => c.date === h.date)) combined.push(h);
+        });
+        return combined;
+      }, [projectStartYear]);
+
+      // Dynamic calculation of the project-specific working stats
+      const yearlyStats = useMemo(() => {
+        return getProjectYearStats(projectStartYear, projectStartMonth, vacationDict, holidays);
+      }, [projectStartYear, projectStartMonth, vacationDict, holidays]);
+
+      // Proportional calculation of targets for the 12 project months as STRICT INTEGERS
+      const monthlyTargetHoursList = useMemo(() => {
+        const { stats, totalNetDays } = yearlyStats;
+        if (totalNetDays === 0) return Array(12).fill(0);
+
+        let allocatedSum = 0;
+        const targets = stats.map(stat => {
+          const ratio = stat.netDays / totalNetDays;
+          const rawHours = annualTargetHours * ratio;
+          const roundedHours = Math.round(rawHours); // ROUND TO CLOSEST INTEGER
+          allocatedSum += roundedHours;
+          return roundedHours;
+        });
+
+        // Resolve integer discrepancy due to rounding
+        const discrepancy = annualTargetHours - allocatedSum;
+        if (discrepancy !== 0 && totalNetDays > 0) {
+          // Adjust the month with the highest active net working days to absorb the residual integer difference
+          let maxDaysIdx = 0;
+          let maxDays = -1;
+          stats.forEach((s, idx) => {
+            if (s.netDays > maxDays) {
+              maxDays = s.netDays;
+              maxDaysIdx = idx;
+            }
+          });
+          targets[maxDaysIdx] = targets[maxDaysIdx] + discrepancy;
+        }
+
+        return targets;
+      }, [yearlyStats, annualTargetHours]);
+
+      // Active month references
+      const currentMonthStat = yearlyStats.stats[projectActiveIndex];
+      const targetHours = hourMode === "monthly" ? Math.round(manualTargetHours) : monthlyTargetHoursList[projectActiveIndex] || 0;
+      
+      const currentMonthKey = currentMonthStat.monthKey;
+      const activeGrid = yearlyTimesheets[currentMonthKey] || [];
+
+      // Initialize missing grids for viewing
+      useEffect(() => {
+        if (!currentMonthStat) return;
+        setYearlyTimesheets(prev => {
+          if (prev[currentMonthKey]) return prev;
+          // Create empty grid
+          const emptyGrid = Array.from({ length: currentMonthStat.totalDays }, (_, i) => {
+            const d = i + 1;
+            const dObj = new Date(currentMonthStat.year, currentMonthStat.month - 1, d);
+            const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+            const dStr = `${currentMonthStat.year}-${String(currentMonthStat.month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const hol = holidays.find(h => h.date === dStr);
+            const isVac = (vacationDict[currentMonthKey] || []).includes(d);
+            const dayNames = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+            return {
+              day: d,
+              dayOfWeek: dayNames[dObj.getDay()],
+              isWeekend,
+              isHoliday: !!hol,
+              holidayName: hol ? hol.name : "",
+              isVacation: isVac,
+              wpHours: [0, 0, 0, 0, 0, 0],
+              totalHours: 0,
+              description: ""
+            };
+          });
+          return { ...prev, [currentMonthKey]: emptyGrid };
+        });
+      }, [currentMonthStat, holidays, vacationDict]);
+
+      // Sync vacation state
+      const handleToggleVacation = (dayNum) => {
+        setVacationDict(prev => {
+          const currentMonthVacations = prev[currentMonthKey] || [];
+          let updatedMonthVacations;
+          if (currentMonthVacations.includes(dayNum)) {
+            updatedMonthVacations = currentMonthVacations.filter(d => d !== dayNum);
+          } else {
+            updatedMonthVacations = [...currentMonthVacations, dayNum].sort((a,b) => a - b);
+          }
+          return { ...prev, [currentMonthKey]: updatedMonthVacations };
+        });
+
+        // Reflect immediately in the timesheet grid state
+        setYearlyTimesheets(prev => {
+          const grid = prev[currentMonthKey];
+          if (!grid) return prev;
+          const currentMonthVacations = vacationDict[currentMonthKey] || [];
+          const isVac = !currentMonthVacations.includes(dayNum);
+          
+          return {
+            ...prev,
+            [currentMonthKey]: grid.map(row => {
+              if (row.day === dayNum) {
+                return {
+                  ...row,
+                  isVacation: isVac,
+                  wpHours: isVac ? [0,0,0,0,0,0] : row.wpHours,
+                  totalHours: isVac ? 0 : row.totalHours,
+                  description: isVac ? "" : row.description
+                };
+              }
+              return row;
+            })
+          };
+        });
+      };
+
+      const handlePercentageChange = (index, value) => {
+        const val = Math.max(0, Math.min(100, parseInt(value) || 0));
+        setWpPercentages(prev => {
+          const next = [...prev];
+          next[index] = val;
+          return next;
+        });
+      };
+
+      const handleWpNameChange = (index, value) => {
+        setWpNames(prev => {
+          const next = [...prev];
+          next[index] = value;
+          return next;
+        });
+      };
+
+      const handleDescriptionPoolChange = (wpIdx, listIndex, value) => {
+        setWpPools(prev => {
+          const nextPools = { ...prev };
+          const nextList = [...nextPools[wpIdx]];
+          nextList[listIndex] = value;
+          nextPools[wpIdx] = nextList;
+          return nextPools;
+        });
+      };
+
+      const handleAddPoolDescription = (wpIdx) => {
+        setWpPools(prev => {
+          const nextPools = { ...prev };
+          nextPools[wpIdx] = [...nextPools[wpIdx], "Neue Aktivität..."];
+          return nextPools;
+        });
+      };
+
+      const handleRemovePoolDescription = (wpIdx, listIndex) => {
+        setWpPools(prev => {
+          const nextPools = { ...prev };
+          nextPools[wpIdx] = nextPools[wpIdx].filter((_, i) => i !== listIndex);
+          return nextPools;
+        });
+      };
+
+      const pctSum = wpPercentages.reduce((a, b) => a + b, 0);
+
+      // --- Core Mixing & Distribution Algorithm Helper (STRICTLY INTEGERS, 4-8h Days) ---
+      const generateGridForMonth = (mStat, mTargetHours) => {
+        const grid = Array.from({ length: mStat.totalDays }, (_, i) => {
+          const d = i + 1;
+          const dObj = new Date(mStat.year, mStat.month - 1, d);
+          const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+          const dStr = `${mStat.year}-${String(mStat.month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const hol = holidays.find(h => h.date === dStr);
+          const isVac = (vacationDict[mStat.monthKey] || []).includes(d);
+          const dayNames = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+          return {
+            day: d, dayOfWeek: dayNames[dObj.getDay()],
+            isWeekend, isHoliday: !!hol, holidayName: hol ? hol.name : "", isVacation: isVac,
+            wpHours: [0, 0, 0, 0, 0, 0], totalHours: 0, description: ""
+          };
+        });
+
+        const activeDays = grid.filter(d => !d.isWeekend && !d.isHoliday && !d.isVacation);
+        const N = activeDays.length;
+
+        if (N === 0 || mTargetHours === 0) return grid;
+
+        const avgHours = mTargetHours / N;
+
+        // 2. Allocate targets for each Work Package (STRICT INTEGERS)
+        const targetWpHours = wpPercentages.map(pct => Math.round(mTargetHours * (pct / 100)));
+
+        let wpSum = targetWpHours.reduce((a, b) => a + b, 0);
+        let wpDiscrepancy = mTargetHours - wpSum;
+        if (wpDiscrepancy !== 0) {
+          let largestActiveIdx = 0;
+          let maxPct = -1;
+          for (let i = 0; i < wpPercentages.length; i++) {
+            if (wpPercentages[i] > maxPct) {
+              maxPct = wpPercentages[i];
+              largestActiveIdx = i;
+            }
+          }
+          targetWpHours[largestActiveIdx] = targetWpHours[largestActiveIdx] + wpDiscrepancy;
+        }
+
+        // 3. Distribute daily hours across active days (STRICT INTEGERS)
+        const dailyHours = Array(N).fill(0);
+        const base = Math.floor(avgHours);
+        
+        let sumHours = base * N;
+        for (let i = 0; i < N; i++) dailyHours[i] = base;
+
+        let delta = mTargetHours - sumHours;
+        let attempts = 0;
+        
+        const minAllowedHours = Math.max(2, Math.floor(avgHours) - 2);
+        const maxAllowedHours = Math.min(10, Math.ceil(avgHours) + 2);
+
+        while (delta !== 0 && attempts < 5000) {
+          attempts++;
+          const randIdx = Math.floor(Math.random() * N);
+          if (delta > 0) {
+            if (dailyHours[randIdx] < maxAllowedHours) {
+              dailyHours[randIdx] += 1;
+              delta -= 1;
+            }
+          } else {
+            if (dailyHours[randIdx] > minAllowedHours) {
+              dailyHours[randIdx] -= 1;
+              delta += 1;
+            }
+          }
+        }
+
+        if (delta !== 0) {
+          attempts = 0;
+          while (delta !== 0 && attempts < 1000) {
+            attempts++;
+            const randIdx = Math.floor(Math.random() * N);
+            if (delta > 0) {
+              if (dailyHours[randIdx] < 10) { dailyHours[randIdx] += 1; delta -= 1; }
+            } else {
+              if (dailyHours[randIdx] > 1) { dailyHours[randIdx] -= 1; delta += 1; }
+            }
+          }
+        }
+
+        for (let i = dailyHours.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [dailyHours[i], dailyHours[j]] = [dailyHours[j], dailyHours[i]];
+        }
+
+        // 4. Fill Matrix
+        const matrix = Array(N).fill(null).map(() => Array(6).fill(0));
+        const remainingWPHours = [...targetWpHours];
+
+        for (let d = 0; d < N; d++) {
+          let dailyLimit = dailyHours[d];
+
+          const candidates = remainingWPHours
+            .map((rem, idx) => ({ rem, idx }))
+            .filter(c => c.rem > 0)
+            .sort((a, b) => b.rem - a.rem);
+
+          if (candidates.length === 0) continue;
+
+          const primary = candidates[0];
+          
+          if (primary.rem >= dailyLimit) {
+            matrix[d][primary.idx] = dailyLimit;
+            remainingWPHours[primary.idx] = remainingWPHours[primary.idx] - dailyLimit;
+          } else {
+            const primaryAmt = primary.rem;
+            matrix[d][primary.idx] = primaryAmt;
+            remainingWPHours[primary.idx] = 0;
+            
+            let remainder = dailyLimit - primaryAmt;
+            
+            for (let k = 1; k < candidates.length && remainder > 0; k++) {
+              const sec = candidates[k];
+              const secAmt = Math.min(remainder, sec.rem);
+              matrix[d][sec.idx] = secAmt;
+              remainingWPHours[sec.idx] = remainingWPHours[sec.idx] - secAmt;
+              remainder = remainder - secAmt;
+            }
+          }
+        }
+
+        let adjustAttempts = 0;
+        while (adjustAttempts < 1000) {
+          adjustAttempts++;
+          
+          const deficitIdx = remainingWPHours.findIndex(rem => rem > 0);
+          const surplusIdx = remainingWPHours.findIndex(rem => rem < 0);
+
+          if (deficitIdx === -1 || surplusIdx === -1) break;
+
+          let shifted = false;
+          for (let d = 0; d < N; d++) {
+            if (matrix[d][surplusIdx] > 0 && matrix[d][deficitIdx] === 0) {
+              const surplusHours = matrix[d][surplusIdx];
+              const deficitNeeded = remainingWPHours[deficitIdx];
+              const surplusAvailable = -remainingWPHours[surplusIdx];
+              
+              const shiftAmt = Math.min(surplusHours, deficitNeeded, surplusAvailable);
+              if (shiftAmt > 0) {
+                matrix[d][surplusIdx] = matrix[d][surplusIdx] - shiftAmt;
+                matrix[d][deficitIdx] = matrix[d][deficitIdx] + shiftAmt;
+                
+                remainingWPHours[surplusIdx] = remainingWPHours[surplusIdx] + shiftAmt;
+                remainingWPHours[deficitIdx] = remainingWPHours[deficitIdx] - shiftAmt;
+                
+                shifted = true;
+                break;
+              }
+            }
+          }
+
+          if (!shifted) {
+            for (let d = 0; d < N; d++) {
+              if (matrix[d][surplusIdx] > 0) {
+                const shiftAmt = 1;
+                matrix[d][surplusIdx] = matrix[d][surplusIdx] - shiftAmt;
+                matrix[d][deficitIdx] = matrix[d][deficitIdx] + shiftAmt;
+                
+                remainingWPHours[surplusIdx] = remainingWPHours[surplusIdx] + shiftAmt;
+                remainingWPHours[deficitIdx] = remainingWPHours[deficitIdx] - shiftAmt;
+                shifted = true;
+                break;
+              }
+            }
+            if (!shifted) break;
+          }
+        }
+
+        // 5. Apply mapping to final grid
+        let activeDayCounter = 0;
+        return grid.map(row => {
+          if (row.isWeekend || row.isHoliday || row.isVacation) return row;
+
+          const dailyWpHours = matrix[activeDayCounter];
+          const totalDaily = dailyWpHours.reduce((a, b) => a + b, 0);
+
+          const activeWPs = [];
+          dailyWpHours.forEach((hours, wpIdx) => {
+            if (hours > 0) {
+              const pool = wpPools[wpIdx] || ["Arbeit"];
+              const randomDesc = pool[Math.floor(Math.random() * pool.length)];
+              activeWPs.push(randomDesc);
+            }
+          });
+
+          const dailyDescription = [...new Set(activeWPs)].join(", ");
+
+          activeDayCounter++;
+          return {
+            ...row,
+            wpHours: dailyWpHours,
+            totalHours: totalDaily,
+            description: dailyDescription
+          };
+        });
+      };
+
+      const handleGenerateSingleMonth = () => {
+        if (pctSum !== 100) return alert("Fehler: Summe AP muss 100% sein!");
+        if (currentMonthStat.netDays === 0) return alert("Keine aktiven Arbeitstage!");
+        
+        const newGrid = generateGridForMonth(currentMonthStat, targetHours);
+        setYearlyTimesheets(prev => ({ ...prev, [currentMonthKey]: newGrid }));
+      };
+
+      const handleGenerateFullYear = () => {
+        if (pctSum !== 100) return alert("Fehler: Summe AP muss 100% sein!");
+        if (!confirm("Ganzes Jahr generieren? Bestehende manuelle Einträge werden überschrieben.")) return;
+        
+        const newData = {};
+        yearlyStats.stats.forEach((stat, idx) => {
+          const tgtHours = hourMode === "monthly" ? Math.round(manualTargetHours) : monthlyTargetHoursList[idx];
+          newData[stat.monthKey] = generateGridForMonth(stat, tgtHours);
+        });
+        
+        setYearlyTimesheets(newData);
+        alert("Das gesamte Projektjahr wurde erfolgreich generiert!");
+      };
+
+      // Calculate total current working hours in grid
+      const calculatedTotalHours = activeGrid.reduce((sum, row) => sum + row.totalHours, 0);
+
+      // --- Inline Cell Editing Handlers ---
+      const handleCellClick = (day, type, wpIndex = null) => {
+        setEditingCell({ day, type, wpIndex });
+      };
+
+      const handleCellBlur = () => {
+        setEditingCell(null);
+      };
+
+      const handleCellKeyDown = (e) => {
+        if (e.key === 'Enter') {
+          setEditingCell(null);
+        }
+      };
+
+      const handleWpHourChange = (dayNum, wpIdx, value) => {
+        const val = Math.max(0, Math.min(24, parseInt(value) || 0)); // Strictly integers
+        setYearlyTimesheets(prev => {
+          const grid = prev[currentMonthKey];
+          if (!grid) return prev;
+          return {
+            ...prev,
+            [currentMonthKey]: grid.map(row => {
+              if (row.day === dayNum) {
+                const nextWp = [...row.wpHours];
+                nextWp[wpIdx] = val;
+                return { ...row, wpHours: nextWp, totalHours: nextWp.reduce((a,b)=>a+b,0) };
+              }
+              return row;
+            })
+          };
+        });
+      };
+
+      const handleDescChange = (dayNum, value) => {
+        setYearlyTimesheets(prev => {
+          const grid = prev[currentMonthKey];
+          if (!grid) return prev;
+          return {
+            ...prev,
+            [currentMonthKey]: grid.map(row => {
+              if (row.day === dayNum) return { ...row, description: value };
+              return row;
+            })
+          };
+        });
+      };
+
+      const setQuickTarget = (hours) => {
+        if (hourMode === "monthly") {
+          setManualTargetHours(hours);
+        } else {
+          setAnnualTargetHours(hours * 11); // Estimate annual based on 11 full-time months
+        }
+      };
+
+      // --- ADVANCED EXCELJS EXPORT SCRIPT (INTEGER FORMATTING) ---
+      const buildWorksheet = (workbook, mStat, grid) => {
+        const worksheet = workbook.addWorksheet(`${mStat.monthName} ${mStat.year}`, {
+          views: [{ showGridLines: true }]
+        });
+
+        worksheet.columns = [
+          { key: 'tag', width: 6 },
+          { key: 'wp1', width: 7 }, { key: 'wp2', width: 7 }, { key: 'wp3', width: 7 },
+          { key: 'wp4', width: 7 }, { key: 'wp5', width: 7 }, { key: 'wp6', width: 7 },
+          { key: 'stunden', width: 15 },
+          { key: 'desc', width: 65 },
+          { key: 'control', width: 12 }
+        ];
+
+        const primaryFont = { name: 'Arial', size: 10 };
+        const boldFont = { name: 'Arial', size: 10, bold: true };
+        const borderThin = {
+          top: { style: 'thin', color: { argb: 'BFBFBF' } },
+          left: { style: 'thin', color: { argb: 'BFBFBF' } },
+          bottom: { style: 'thin', color: { argb: 'BFBFBF' } },
+          right: { style: 'thin', color: { argb: 'BFBFBF' } }
+        };
+
+        const fillCyan = { type: 'pattern', pattern: 'solid', fgColor: { argb: '00B0F0' } };
+        const fillGrayLight = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'F2F2F2' } };
+        const fillGrayDark = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'D9D9D9' } };
+        const fillTableTotal = { type: 'pattern', pattern: 'solid', fgColor: { argb: '595959' } };
+
+        worksheet.getRow(1).height = 10;
+        worksheet.getRow(2).height = 25;
+        worksheet.getCell('A2').value = 'Jahr /Monat:';
+        worksheet.getCell('A2').fill = fillCyan;
+        worksheet.getCell('A2').font = { ...boldFont, color: { argb: 'FFFFFF' } };
+        worksheet.getCell('A2').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        worksheet.mergeCells('B2:E2');
+        worksheet.getCell('B2').value = 'ProjektleiterIn';
+        worksheet.getCell('B2').fill = fillCyan;
+        worksheet.getCell('B2').font = { ...boldFont, color: { argb: 'FFFFFF' } };
+        worksheet.getCell('B2').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        worksheet.mergeCells('F2:J2');
+        worksheet.getCell('F2').value = 'Projektmitarbeiter:in';
+        worksheet.getCell('F2').fill = fillCyan;
+        worksheet.getCell('F2').font = { ...boldFont, color: { argb: 'FFFFFF' } };
+        worksheet.getCell('F2').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ['A2', 'B2', 'C2', 'D2', 'E2', 'F2', 'G2', 'H2', 'I2', 'J2'].forEach(c => worksheet.getCell(c).border = borderThin);
+
+        worksheet.getRow(3).height = 20;
+        worksheet.getCell('A3').value = `${mStat.year} / ${mStat.monthName}`;
+        worksheet.getCell('A3').font = primaryFont;
+        worksheet.getCell('A3').alignment = { vertical: 'middle', horizontal: 'center' };
+        worksheet.getCell('A3').border = borderThin;
+
+        worksheet.getCell('B3').value = 'Name';
+        worksheet.getCell('B3').fill = fillGrayDark;
+        worksheet.getCell('B3').font = primaryFont;
+        worksheet.getCell('B3').border = borderThin;
+
+        worksheet.mergeCells('C3:E3');
+        worksheet.getCell('C3').value = projectLeaderName;
+        worksheet.getCell('C3').font = primaryFont;
+        worksheet.getCell('C3').border = borderThin;
+        worksheet.getCell('D3').border = borderThin;
+        worksheet.getCell('E3').border = borderThin;
+
+        worksheet.getCell('F3').value = 'Name';
+        worksheet.getCell('F3').fill = fillGrayDark;
+        worksheet.getCell('F3').font = primaryFont;
+        worksheet.getCell('F3').border = borderThin;
+
+        worksheet.mergeCells('G3:J3');
+        worksheet.getCell('G3').value = employeeName;
+        worksheet.getCell('G3').font = primaryFont;
+        worksheet.getCell('G3').border = borderThin;
+        worksheet.getCell('H3').border = borderThin;
+        worksheet.getCell('I3').border = borderThin;
+        worksheet.getCell('J3').border = borderThin;
+
+        worksheet.getRow(4).height = 20;
+        worksheet.getCell('B4').value = 'Datum'; worksheet.getCell('B4').fill = fillGrayDark; worksheet.getCell('B4').font = primaryFont; worksheet.getCell('B4').border = borderThin;
+        worksheet.mergeCells('C4:E4'); worksheet.getCell('C4').border = borderThin; worksheet.getCell('D4').border = borderThin; worksheet.getCell('E4').border = borderThin;
+        worksheet.getCell('F4').value = 'Datum'; worksheet.getCell('F4').fill = fillGrayDark; worksheet.getCell('F4').font = primaryFont; worksheet.getCell('F4').border = borderThin;
+        worksheet.mergeCells('G4:J4'); worksheet.getCell('G4').border = borderThin; worksheet.getCell('H4').border = borderThin; worksheet.getCell('I4').border = borderThin; worksheet.getCell('J4').border = borderThin;
+        worksheet.getCell('A4').border = borderThin;
+
+        worksheet.getRow(5).height = 20;
+        worksheet.getCell('B5').value = 'Unterschrift'; worksheet.getCell('B5').fill = fillGrayDark; worksheet.getCell('B5').font = primaryFont; worksheet.getCell('B5').border = borderThin;
+        worksheet.mergeCells('C5:E5'); worksheet.getCell('C5').border = borderThin; worksheet.getCell('D5').border = borderThin; worksheet.getCell('E5').border = borderThin;
+        worksheet.getCell('F5').value = 'Unterschrift'; worksheet.getCell('F5').fill = fillGrayDark; worksheet.getCell('F5').font = primaryFont; worksheet.getCell('F5').border = borderThin;
+        worksheet.mergeCells('G5:J5'); worksheet.getCell('G5').border = borderThin; worksheet.getCell('H5').border = borderThin; worksheet.getCell('I5').border = borderThin; worksheet.getCell('J5').border = borderThin;
+        worksheet.getCell('A5').border = borderThin;
+
+        worksheet.getRow(6).height = 15;
+
+        worksheet.getRow(7).height = 25;
+        worksheet.mergeCells('A7:H7');
+        worksheet.getCell('A7').value = 'FFG-Projekt 1';
+        worksheet.getCell('A7').fill = fillGrayDark;
+        worksheet.getCell('A7').font = { name: 'Arial', size: 12, bold: true };
+        worksheet.getCell('A7').alignment = { vertical: 'middle', indent: 1 };
+        worksheet.getCell('A7').border = borderThin;
+        for (let col = 1; col <= 8; col++) worksheet.getRow(7).getCell(col).border = borderThin;
+
+        worksheet.mergeCells('I7:I9');
+        worksheet.getCell('I7').value = 'Beschreibung der Tätigkeiten (incl. Zuordnung zu den Arbeitspaketen)';
+        worksheet.getCell('I7').fill = fillGrayDark;
+        worksheet.getCell('I7').font = boldFont;
+        worksheet.getCell('I7').alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        worksheet.getCell('I7').border = borderThin;
+
+        worksheet.mergeCells('J7:J9');
+        worksheet.getCell('J7').value = 'Kontrolle, ob Tagesarbeitszeit unter 10 Stunden!';
+        worksheet.getCell('J7').fill = fillGrayDark;
+        worksheet.getCell('J7').font = boldFont;
+        worksheet.getCell('J7').alignment = { vertical: 'middle', horizontal: 'center', textRotation: 90, wrapText: true };
+        worksheet.getCell('J7').border = borderThin;
+
+        worksheet.getRow(8).height = 18;
+        worksheet.mergeCells('A8:H8');
+        worksheet.getCell('A8').value = `Projektname: ${projectName}`;
+        worksheet.getCell('A8').font = boldFont;
+        worksheet.getCell('A8').alignment = { vertical: 'middle', indent: 1 };
+        for (let col = 1; col <= 8; col++) worksheet.getRow(8).getCell(col).border = borderThin;
+
+        worksheet.getRow(9).height = 18;
+        worksheet.mergeCells('A9:H9');
+        worksheet.getCell('A9').value = `Projektnummer: ${projectNumber}`;
+        worksheet.getCell('A9').font = boldFont;
+        worksheet.getCell('A9').alignment = { vertical: 'middle', indent: 1 };
+        for (let col = 1; col <= 8; col++) worksheet.getRow(9).getCell(col).border = borderThin;
+
+        worksheet.getRow(10).height = 95;
+        worksheet.getCell('A10').value = 'Tag';
+        worksheet.getCell('A10').alignment = { vertical: 'bottom', horizontal: 'center' };
+        
+        for (let wpIdx = 0; wpIdx < 6; wpIdx++) {
+          const colLetter = String.fromCharCode(66 + wpIdx);
+          worksheet.getCell(`${colLetter}10`).value = wpNames[wpIdx];
+          worksheet.getCell(`${colLetter}10`).alignment = { vertical: 'middle', horizontal: 'center', textRotation: 90 };
+        }
+
+        worksheet.getCell('H10').value = 'Projektstunden';
+        worksheet.getCell('H10').alignment = { vertical: 'middle', horizontal: 'center', textRotation: 90 };
+
+        for (let col = 1; col <= 10; col++) {
+          const cell = worksheet.getRow(10).getCell(col);
+          cell.font = boldFont;
+          cell.border = borderThin;
+          if (col <= 8) cell.fill = fillGrayLight;
+        }
+
+        for (let r = 7; r <= 9; r++) {
+          worksheet.getRow(r).getCell(9).border = borderThin;
+          worksheet.getRow(r).getCell(10).border = borderThin;
+        }
+
+        let startRowIdx = 11;
+        grid.forEach((row, idx) => {
+          const rIdx = startRowIdx + idx;
+          const rowEx = worksheet.getRow(rIdx);
+          rowEx.height = 20;
+
+          rowEx.getCell(1).value = row.day;
+          rowEx.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+          
+          row.wpHours.forEach((hours, wpIdx) => {
+            const cell = rowEx.getCell(2 + wpIdx);
+            if (hours > 0) {
+              cell.value = hours;
+              cell.numFmt = '0';
+            } else {
+              cell.value = '';
+            }
+            cell.alignment = { vertical: 'middle', horizontal: 'right' };
+          });
+
+          const stundenCell = rowEx.getCell(8);
+          stundenCell.value = { formula: `=SUM(B${rIdx}:G${rIdx})` };
+          stundenCell.numFmt = '0';
+          stundenCell.font = boldFont;
+          stundenCell.alignment = { vertical: 'middle', horizontal: 'right' };
+
+          const descCell = rowEx.getCell(9);
+          if (row.isWeekend) {
+            descCell.value = '';
+          } else if (row.isHoliday) {
+            descCell.value = `Feiertag: ${row.holidayName}`;
+            descCell.font = { ...primaryFont, italic: true };
+          } else if (row.isVacation) {
+            descCell.value = 'Urlaub';
+            descCell.font = { ...primaryFont, italic: true };
+          } else {
+            descCell.value = row.description;
+            descCell.font = primaryFont;
+          }
+          descCell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+
+          const controlCell = rowEx.getCell(10);
+          controlCell.value = { formula: `=IF(H${rIdx}<=10,"OK","Zuviel!")` };
+          controlCell.font = { name: 'Arial', size: 10, bold: true, color: { argb: '375623' } };
+          controlCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+          const isInactive = row.isWeekend || row.isHoliday || row.isVacation;
+          
+          for (let col = 1; col <= 10; col++) {
+            const cell = rowEx.getCell(col);
+            cell.border = borderThin;
+            if (isInactive) {
+              cell.fill = fillGrayLight;
+              if (col >= 2 && col <= 7) cell.value = '';
+            }
+          }
+        });
+
+        const totalRowIdx = startRowIdx + grid.length;
+        const totalRow = worksheet.getRow(totalRowIdx);
+        totalRow.height = 25;
+
+        worksheet.mergeCells(`A${totalRowIdx}:G${totalRowIdx}`);
+        
+        for (let col = 1; col <= 7; col++) {
+          const cell = totalRow.getCell(col);
+          cell.fill = fillGrayDark;
+          cell.border = borderThin;
+        }
+
+        const grandTotalCell = totalRow.getCell(8);
+        grandTotalCell.value = { formula: `=SUM(H11:H${totalRowIdx - 1})` };
+        grandTotalCell.numFmt = '0';
+        grandTotalCell.fill = fillTableTotal;
+        grandTotalCell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFF' } };
+        grandTotalCell.alignment = { vertical: 'middle', horizontal: 'right' };
+        grandTotalCell.border = {
+          top: { style: 'thin', color: { argb: '000000' } },
+          left: { style: 'thin', color: { argb: '000000' } },
+          bottom: { style: 'double', color: { argb: '000000' } },
+          right: { style: 'thin', color: { argb: '000000' } }
+        };
+
+        const totalDescCell = totalRow.getCell(9);
+        totalDescCell.fill = fillGrayDark;
+        totalDescCell.border = borderThin;
+
+        const totalControlCell = totalRow.getCell(10);
+        totalControlCell.fill = fillGrayDark;
+        totalControlCell.border = borderThin;
+      };
+
+      const handleExportSingleMonth = async () => {
+        if (!activeGrid || activeGrid.length === 0 || activeGrid[0].wpHours === undefined) {
+            return alert("Dieses Monat ist noch leer. Bitte generieren Sie es zuerst.");
+        }
+        try {
+          const workbook = new ExcelJS.Workbook();
+          buildWorksheet(workbook, currentMonthStat, activeGrid);
+          const buffer = await workbook.xlsx.writeBuffer();
+          const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = window.URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = `Stundennachweis_${currentMonthStat.year}_${String(currentMonthStat.month).padStart(2, '0')}_${employeeName.replace(/\s+/g, '_')}.xlsx`;
+          anchor.click();
+          window.URL.revokeObjectURL(url);
+        } catch (err) {
+          alert(`Fehler beim Exportieren: ${err.message}`);
+        }
+      };
+
+      const handleExportFullYear = async () => {
+        let hasEmpty = false;
+        yearlyStats.stats.forEach(mStat => {
+            const grid = yearlyTimesheets[mStat.monthKey];
+            if (!grid || grid.length === 0 || grid[0].wpHours === undefined) hasEmpty = true;
+        });
+        if (hasEmpty) {
+            if (!confirm("Einige Monate wurden noch nicht generiert. Sollen diese als leere Blätter exportiert werden?")) return;
+        }
+
+        try {
+          const workbook = new ExcelJS.Workbook();
+          yearlyStats.stats.forEach(mStat => {
+              let grid = yearlyTimesheets[mStat.monthKey];
+              if (!grid || grid.length === 0 || grid[0].wpHours === undefined) {
+                  // Fallback to empty grid
+                  grid = generateGridForMonth(mStat, 0); 
+              }
+              buildWorksheet(workbook, mStat, grid);
+          });
+
+          const buffer = await workbook.xlsx.writeBuffer();
+          const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = window.URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = `Stundennachweis_Projektjahr_${projectStartYear}_${employeeName.replace(/\s+/g, '_')}.xlsx`;
+          anchor.click();
+          window.URL.revokeObjectURL(url);
+        } catch (err) {
+          alert(`Fehler beim Exportieren: ${err.message}`);
+        }
+      };
+
+      return (
+        <div class="flex-grow flex flex-col md:flex-row gap-6 p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+          
+          {/* Left Panel: Configurations */}
+          <div class="w-full md:w-[420px] shrink-0 flex flex-col gap-4 bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
+            
+            {/* Tab Selector Header */}
+            <div class="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+              <button 
+                onClick={() => setActiveTab("project")}
+                class={`flex-1 py-3 px-1 border-b-2 text-center transition-all ${activeTab === "project" ? "border-cyan-500 text-cyan-600 bg-white" : "border-transparent hover:text-slate-700 hover:bg-slate-100"}`}
+              >
+                Projekt
+              </button>
+              <button 
+                onClick={() => setActiveTab("wps")}
+                class={`flex-1 py-3 px-1 border-b-2 text-center transition-all ${activeTab === "wps" ? "border-cyan-500 text-cyan-600 bg-white" : "border-transparent hover:text-slate-700 hover:bg-slate-100"}`}
+              >
+                AP
+              </button>
+              <button 
+                onClick={() => setActiveTab("pools")}
+                class={`flex-1 py-3 px-1 border-b-2 text-center transition-all ${activeTab === "pools" ? "border-cyan-500 text-cyan-600 bg-white" : "border-transparent hover:text-slate-700 hover:bg-slate-100"}`}
+              >
+                Vorlagen
+              </button>
+              <button 
+                onClick={() => setActiveTab("calendar")}
+                class={`flex-1 py-3 px-1 border-b-2 text-center transition-all ${activeTab === "calendar" ? "border-cyan-500 text-cyan-600 bg-white" : "border-transparent hover:text-slate-700 hover:bg-slate-100"}`}
+              >
+                Urlaub
+              </button>
+              <button 
+                onClick={() => setActiveTab("annualOverview")}
+                class={`flex-1 py-3 px-1 border-b-2 text-center transition-all ${activeTab === "annualOverview" ? "border-cyan-500 text-cyan-600 bg-white" : "border-transparent hover:text-slate-700 hover:bg-slate-100"}`}
+              >
+                Jahr
+              </button>
+            </div>
+
+            {/* Tab Contents */}
+            <div class="p-5 flex-grow overflow-y-auto max-h-[calc(100vh-250px)] md:max-h-[700px]">
+              
+              {/* Tab 1: Project Info */}
+              {activeTab === "project" && (
+                <div class="space-y-4">
+                  <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">Projekt- & Mitarbeiter-Metadaten</h3>
+                  
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Mitarbeiter:in Name</label>
+                    <input type="text" value={employeeName} onChange={(e) => setEmployeeName(e.target.value)} class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Projektleiter:in Name</label>
+                    <input type="text" value={projectLeaderName} onChange={(e) => setProjectLeaderName(e.target.value)} class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-500 mb-1">Projektname</label>
+                      <input type="text" value={projectName} onChange={(e) => setProjectName(e.target.value)} class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-500 mb-1">Projektnummer</label>
+                      <input type="text" value={projectNumber} onChange={(e) => setProjectNumber(e.target.value)} class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                    </div>
+                  </div>
+
+                  {/* Project Start Date Section */}
+                  <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                    <span class="block text-xs font-bold text-slate-500 uppercase tracking-wide">Reporting-Periode Start</span>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Startmonat</label>
+                        <select value={projectStartMonth} onChange={(e) => { setProjectStartMonth(parseInt(e.target.value)); setProjectActiveIndex(0); }} class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                          {MONTHS.map((mName, idx) => (
+                            <option key={idx + 1} value={idx + 1}>{mName}</option>
+                          ))}
+                        </select>
+                      </div>
+                      
+                      <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Startjahr</label>
+                        <select value={projectStartYear} onChange={(e) => { setProjectStartYear(parseInt(e.target.value)); setProjectActiveIndex(0); }} class="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                          {[2024, 2025, 2026, 2027, 2028, 2029, 2030].map(y => (
+                            <option key={y} value={y}>{y}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Aktuell ausgewählter Monat im Projektjahr</label>
+                      <select value={projectActiveIndex} onChange={(e) => setProjectActiveIndex(parseInt(e.target.value))} class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 font-bold text-cyan-600">
+                        {yearlyStats.stats.map(s => (
+                          <option key={s.projectMonthIdx} value={s.projectMonthIdx}>
+                            Monat {s.projectMonthIdx + 1}: {s.monthName} {s.year}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Soll-Stunden Berechnungsmodus</label>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
+                      <button onClick={() => setHourMode("annual")} class={`py-1.5 px-3 rounded text-xs font-bold transition ${hourMode === "annual" ? "bg-white text-cyan-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>Jährlich verteilt (Auto)</button>
+                      <button onClick={() => setHourMode("monthly")} class={`py-1.5 px-3 rounded text-xs font-bold transition ${hourMode === "monthly" ? "bg-white text-cyan-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>Manuell pro Monat</button>
+                    </div>
+                  </div>
+
+                  {hourMode === "annual" ? (
+                    <div class="space-y-3 p-3 bg-cyan-50 border border-cyan-100 rounded-lg">
+                      <div>
+                        <label class="block text-xs font-bold text-cyan-700 mb-1">Projekt-Jahresstunden Pool</label>
+                        <div class="relative flex items-center">
+                          <input type="number" step="1" value={annualTargetHours} onChange={(e) => setAnnualTargetHours(Math.max(0, parseInt(e.target.value) || 0))} class="w-full pl-3 pr-16 py-1.5 border border-cyan-300 rounded bg-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 font-extrabold text-cyan-700" />
+                          <span class="absolute right-3 text-xs font-bold text-cyan-500">Std / Jahr</span>
+                        </div>
+                      </div>
+                      <div class="text-[11px] text-cyan-600 font-medium leading-relaxed">
+                        Die Jahresstunden werden proportional auf die 12 Monate aufgeteilt basierend auf den tatsächlichen Netto-Arbeitstagen (Feiertage & Urlaub abgezogen).
+                        <p class="font-bold mt-1 text-cyan-700">Berechnet für {currentMonthStat?.monthName} {currentMonthStat?.year}: {targetHours} Std. (Ganzzahl)</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-500 mb-1">Soll-Stunden für {currentMonthStat?.monthName} {currentMonthStat?.year}</label>
+                      <div class="relative flex items-center">
+                        <input type="number" step="1" value={manualTargetHours} onChange={(e) => setManualTargetHours(Math.max(0, parseInt(e.target.value) || 0))} class="w-full pl-3 pr-16 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 font-bold text-cyan-600" />
+                        <span class="absolute right-3 text-xs font-bold text-slate-400">Std</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div class="pt-1">
+                    <span class="block text-[11px] font-bold text-slate-400 uppercase mb-2">Schnellvorlagen Stunden</span>
+                    <div class="grid grid-cols-4 gap-1.5">
+                      {[40, 80, 120, 143, 160, 168, 176].map(hours => (
+                        <button key={hours} onClick={() => setQuickTarget(hours)} class="px-2 py-1.5 border border-slate-200 rounded text-xs font-bold text-slate-600 hover:bg-slate-50 active:bg-slate-100 transition">{hours}h</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 2: Work Packages */}
+              {activeTab === "wps" && (
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Arbeitspaket-Aufteilung</h3>
+                    <span class={`text-xs font-bold px-2.5 py-1 rounded-full ${pctSum === 100 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>Summe: {pctSum}%</span>
+                  </div>
+
+                  {pctSum !== 100 && (
+                    <div class="p-3 bg-amber-50 text-amber-700 text-xs rounded-lg border border-amber-200 flex flex-col gap-1">
+                      <p class="font-bold">Achtung!</p><p>Die Prozentaufteilung muss in Summe exakt 100% ergeben, um Stunden automatisch generieren zu können.</p>
+                    </div>
+                  )}
+
+                  <div class="space-y-3">
+                    {wpNames.map((wpName, idx) => {
+                      const estimatedHours = Math.round((targetHours * wpPercentages[idx]) / 100);
+                      return (
+                        <div key={idx} class="p-3 border border-slate-200 rounded-lg bg-slate-50 flex flex-col gap-2">
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-400 bg-slate-200 w-5 h-5 rounded-full flex items-center justify-center">{idx + 1}</span>
+                            <input type="text" value={wpName} onChange={(e) => handleWpNameChange(idx, e.target.value)} class="flex-grow px-2 py-1 border border-slate-300 rounded text-xs focus:outline-none focus:ring-1 focus:ring-cyan-500 font-medium" />
+                          </div>
+                          
+                          <div class="flex items-center justify-between gap-4 pl-7">
+                            <span class="text-xs text-slate-500 font-medium">Anteil am Projekt</span>
+                            <div class="flex items-center gap-2 w-28 shrink-0">
+                              <input type="number" min="0" max="100" value={wpPercentages[idx]} onChange={(e) => handlePercentageChange(idx, e.target.value)} class="w-16 px-2 py-1 border border-slate-300 rounded text-right text-xs focus:outline-none focus:ring-1 focus:ring-cyan-500 font-bold" />
+                              <span class="text-xs font-bold text-slate-500">%</span>
+                            </div>
+                          </div>
+
+                          {wpPercentages[idx] > 0 && (
+                            <div class="text-[11px] text-slate-400 pl-7 flex justify-between">
+                              <span>Soll-Zuweisung Aktuell:</span><span class="font-bold text-cyan-600">{estimatedHours} Std.</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 3: Activity Pools */}
+              {activeTab === "pools" && (
+                <div class="space-y-4">
+                  <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">Aktivitätenvorlagen</h3>
+                  <p class="text-xs text-slate-500">Diese Vorlagen werden verwendet, um bei der automatischen Generierung zufällige, plausible Tätigkeitsbeschreibungen für die jeweiligen Arbeitspakete einzufügen.</p>
+
+                  <div class="space-y-4 pt-2">
+                    {wpNames.map((wpName, wpIdx) => {
+                      const isActive = wpPercentages[wpIdx] > 0;
+                      return (
+                        <details key={wpIdx} class="group border border-slate-200 rounded-lg bg-slate-50 [&_summary::-webkit-details-marker]:hidden" open={isActive}>
+                          <summary class="flex justify-between items-center p-3 font-semibold text-xs text-slate-700 cursor-pointer hover:bg-slate-100 select-none">
+                            <span class="flex items-center gap-2"><span class={`w-2.5 h-2.5 rounded-full ${isActive ? "bg-cyan-500" : "bg-slate-300"}`}></span>{wpName} ({wpPools[wpIdx]?.length || 0} Vorlagen)</span>
+                            <span class="transition group-open:rotate-180"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 9l6 6 6-6"></path></svg></span>
+                          </summary>
+                          
+                          <div class="p-3 border-t border-slate-200 bg-white space-y-2">
+                            {wpPools[wpIdx]?.map((desc, listIndex) => (
+                              <div key={listIndex} class="flex items-center gap-2">
+                                <input type="text" value={desc} onChange={(e) => handleDescriptionPoolChange(wpIdx, listIndex, e.target.value)} class="flex-grow px-2 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:ring-1 focus:ring-cyan-500 text-slate-600" />
+                                <button onClick={() => handleRemovePoolDescription(wpIdx, listIndex)} class="p-1 text-slate-400 hover:text-rose-500 rounded hover:bg-rose-50" title="Löschen">
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </button>
+                              </div>
+                            ))}
+                            <button onClick={() => handleAddPoolDescription(wpIdx)} class="w-full py-1.5 border border-dashed border-slate-300 text-slate-500 hover:text-cyan-600 hover:border-cyan-500 rounded text-xs font-bold transition flex items-center justify-center gap-1 mt-2">+ Vorlage hinzufügen</button>
+                          </div>
+                        </details>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 4: Calendar & Vacations */}
+              {activeTab === "calendar" && (
+                <div class="space-y-4">
+                  <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">Urlaubs- & Feiertagsplaner</h3>
+                  <p class="text-xs text-slate-500">Klicken Sie auf Tage im Kalendergitter, um diese als <b>Urlaub</b> zu markieren. Feiertage und Wochenenden werden automatisch gesperrt. Auf diesen Tagen werden keine Arbeitsstunden verplant.</p>
+
+                  <div class="p-3 border border-indigo-100 bg-indigo-50 text-indigo-700 text-xs rounded-lg flex flex-col gap-1.5">
+                    <p class="font-bold flex items-center gap-1.5">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                      Kalenderübersicht für {currentMonthStat?.monthName} {currentMonthStat?.year}
+                    </p>
+                    <div class="grid grid-cols-3 gap-2 mt-1">
+                      <div class="flex items-center gap-1.5 text-[11px]"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-300 block"></span>Feiertag</div>
+                      <div class="flex items-center gap-1.5 text-[11px]"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-300 block"></span>Urlaub</div>
+                      <div class="flex items-center gap-1.5 text-[11px]"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 block"></span>Wochenende</div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-7 gap-1.5 pt-2 text-center text-xs font-semibold text-slate-600">
+                    {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(d => <div key={d} class="py-1 text-slate-400">{d}</div>)}
+                    {(() => {
+                      if (!currentMonthStat) return [];
+                      const firstDay = new Date(currentMonthStat.year, currentMonthStat.month - 1, 1).getDay(); // 0 = Sun, 1 = Mon...
+                      const paddingCount = firstDay === 0 ? 6 : firstDay - 1;
+                      return Array.from({ length: paddingCount }).map((_, i) => <div key={`pad-${i}`}></div>);
+                    })()}
+                    {activeGrid.map(dayInfo => {
+                      let bgClass = "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200";
+                      let tooltip = `${dayInfo.dayOfWeek}, ${dayInfo.day}.${currentMonthStat?.month}.`;
+
+                      if (dayInfo.isWeekend) { bgClass = "bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed"; tooltip += " (Wochenende)"; }
+                      else if (dayInfo.isHoliday) { bgClass = "bg-amber-100 text-amber-700 border-amber-200 cursor-not-allowed font-bold"; tooltip += ` (Feiertag: ${dayInfo.holidayName})`; }
+                      else if (dayInfo.isVacation) { bgClass = "bg-rose-100 text-rose-700 border-rose-200 font-bold hover:bg-rose-200"; tooltip += " (Urlaub)"; }
+
+                      return (
+                        <button key={dayInfo.day} onClick={() => { if (!dayInfo.isWeekend && !dayInfo.isHoliday) handleToggleVacation(dayInfo.day); }} disabled={dayInfo.isWeekend || dayInfo.isHoliday} class={`aspect-square flex flex-col justify-between p-1.5 border rounded-lg transition text-left select-none relative group ${bgClass}`} title={tooltip}>
+                          <span class="text-xs">{dayInfo.day}</span>
+                          {dayInfo.isHoliday && <span class="text-[9px] truncate w-full text-center text-amber-600 font-bold">FEIER</span>}
+                          {dayInfo.isVacation && <span class="text-[9px] truncate w-full text-center text-rose-600 font-bold">URLAUB</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 5: Annual Overview (Jahresübersicht based on project timeline) */}
+              {activeTab === "annualOverview" && (
+                <div class="space-y-4">
+                  <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-1">Projekt-Jahresübersicht</h3>
+                  <p class="text-xs text-slate-500">Projektdauer von 12 Monaten ab <b>{MONTHS[projectStartMonth-1]} {projectStartYear}</b>. Alle Stundenwerte sind gerundete Ganzzahlen.</p>
+
+                  <div class="p-3 bg-cyan-700 text-white rounded-lg shadow-sm flex justify-between items-center">
+                    <div>
+                      <p class="text-[10px] text-cyan-200 uppercase font-bold tracking-wider">Jahresbudget Soll</p>
+                      <p class="text-lg font-black">{annualTargetHours} Std.</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-[10px] text-cyan-200 uppercase font-bold tracking-wider">Verbleibende Arbeitstage</p>
+                      <p class="text-lg font-black">{yearlyStats.totalNetDays} Tage</p>
+                    </div>
+                  </div>
+
+                  <div class="border border-slate-200 rounded-lg overflow-hidden text-xs">
+                    <table class="min-w-full divide-y divide-slate-200">
+                      <thead class="bg-slate-100 font-bold text-slate-600">
+                        <tr>
+                          <th class="px-2.5 py-2 text-left">Monat</th>
+                          <th class="px-2.5 py-2 text-center" title="Werktage (Mo-Fr)">WT</th>
+                          <th class="px-2.5 py-2 text-center text-rose-500" title="Eingetragene Urlaubstage">Urlaub</th>
+                          <th class="px-2.5 py-2 text-center text-cyan-600 font-bold">Soll-Std</th>
+                          <th class="px-2.5 py-2 text-center">Aktion</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100 bg-white">
+                        {yearlyStats.stats.map((stat, idx) => {
+                          const isCurrentMonth = stat.projectMonthIdx === projectActiveIndex;
+                          const calculatedTarget = monthlyTargetHoursList[idx] || 0;
+                          return (
+                            <tr key={stat.monthKey} class={`hover:bg-slate-50 transition cursor-pointer ${isCurrentMonth ? "bg-cyan-50/50 font-bold text-cyan-800" : ""}`} onClick={() => setProjectActiveIndex(stat.projectMonthIdx)}>
+                              <td class="px-2.5 py-2 text-left">{isCurrentMonth && <span class="text-cyan-500 mr-1">▶</span>}{stat.monthName} {stat.year}</td>
+                              <td class="px-2.5 py-2 text-center text-slate-500">{stat.workDays}</td>
+                              <td class="px-2.5 py-2 text-center font-bold text-rose-600">{stat.vacationDays > 0 ? stat.vacationDays : "—"}</td>
+                              <td class="px-2.5 py-2 text-center font-extrabold text-cyan-600">{calculatedTarget}</td>
+                              <td class="px-2.5 py-2 text-center">
+                                <button onClick={(e) => { e.stopPropagation(); setProjectActiveIndex(stat.projectMonthIdx); setActiveTab("calendar"); }} class="text-[10px] text-cyan-500 hover:text-cyan-700 font-bold hover:underline">Urlaub</button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        <tr class="bg-slate-50 font-bold text-slate-700 border-t border-slate-200">
+                          <td class="px-2.5 py-2 text-left text-[11px] uppercase">Gesamt</td>
+                          <td class="px-2.5 py-2 text-center text-slate-500">{yearlyStats.totalWorkDays}</td>
+                          <td class="px-2.5 py-2 text-center text-rose-600 font-bold">{yearlyStats.totalVacations}</td>
+                          <td class="px-2.5 py-2 text-center text-cyan-700 font-black">{monthlyTargetHoursList.reduce((a,b) => a+b, 0)}</td>
+                          <td class="px-2.5 py-2 text-center text-slate-400">—</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-100 flex gap-2">
+                    <button onClick={handleGenerateFullYear} class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold rounded shadow transition">Ganzes Jahr automatisch generieren</button>
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+            {/* Panel Footer Action */}
+            <div class="p-4 border-t border-slate-200 bg-slate-50 flex gap-2">
+              <button 
+                onClick={handleGenerateSingleMonth}
+                class="flex-1 py-2.5 px-4 bg-cyan-500 hover:bg-cyan-600 active:bg-cyan-700 text-white font-bold rounded-lg text-sm shadow transition flex items-center justify-center gap-2"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 11-2 0V6H3a1 1 0 110-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" clip-rule="evenodd" /></svg>
+                Aktuellen Monat generieren
+              </button>
+            </div>
+          </div>
+
+          {/* Right Panel: Live Timesheet Preview */}
+          <div class="flex-grow bg-white rounded-xl shadow-md border border-slate-200 flex flex-col overflow-hidden">
+            
+            {/* Table Header Controls */}
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse"></div>
+                <div class="flex flex-col">
+                  <h2 class="font-bold text-slate-700 text-sm tracking-wide uppercase">Interaktive Live-Vorschau</h2>
+                  <span class="text-[10px] text-slate-400 font-bold">{currentMonthStat?.monthName} {currentMonthStat?.year}</span>
+                </div>
+              </div>
+              
+              <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <span class="text-slate-500">Zugeordnet im Monat:</span>
+                  <span class={`px-2.5 py-1 rounded-full text-xs font-bold ${calculatedTotalHours === targetHours ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                    {calculatedTotalHours} / {targetHours} Std.
+                  </span>
+                </div>
+
+                <div class="flex gap-2">
+                  <button onClick={handleExportSingleMonth} class="py-1.5 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded shadow transition">↓ Monat XLSX</button>
+                  <button onClick={handleExportFullYear} class="py-1.5 px-3 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded shadow transition">↓ Ganzes Jahr XLSX</button>
+                </div>
+              </div>
+            </div>
+
+            {/* Grid Table Container */}
+            <div class="flex-grow overflow-auto p-4 max-h-[calc(100vh-250px)] md:max-h-[750px]">
+              
+              {calculatedTotalHours === 0 && activeGrid.every(r => r.totalHours === 0) ? (
+                <div class="h-96 flex flex-col items-center justify-center text-center p-8 text-slate-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 stroke-slate-300 mb-4 animate-spin-slow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                  <h3 class="text-base font-bold text-slate-600">Das Stundennachweis-Gitter ist leer</h3>
+                  <p class="text-xs text-slate-400 max-w-sm mt-2">
+                    Klicken Sie auf <b>"Aktuellen Monat generieren"</b> unten links oder generieren Sie das gesamte Jahr in der Jahresübersicht.
+                  </p>
+                </div>
+              ) : (
+                <table class="min-w-full divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden text-xs text-left">
+                  <thead class="bg-slate-100 font-bold text-slate-700 sticky top-0 z-10 shadow-sm">
+                    <tr>
+                      <th class="px-2 py-3 border-r border-b border-slate-200 text-center w-10">Tag</th>
+                      {wpNames.map((wp, idx) => (
+                        <th key={idx} class="px-1.5 py-3 border-r border-b border-slate-200 text-center w-12 hover:bg-slate-200" title={wp}>
+                          WP{idx+1}
+                        </th>
+                      ))}
+                      <th class="px-2 py-3 border-r border-b border-slate-200 text-right w-20">Stunden</th>
+                      <th class="px-3 py-3 border-r border-b border-slate-200 text-left min-w-[280px]">Beschreibung der Tätigkeit</th>
+                      <th class="px-2 py-3 border-b border-slate-200 text-center w-16">Check</th>
+                    </tr>
+                  </thead>
+                  
+                  <tbody class="divide-y divide-slate-100">
+                    {activeGrid.map((row) => {
+                      const isInactive = row.isWeekend || row.isHoliday || row.isVacation;
+                      const isOvertime = row.totalHours > 10;
+                      
+                      let rowBgClass = "bg-white hover:bg-slate-50";
+                      if (row.isWeekend) rowBgClass = "bg-slate-100/80 text-slate-400";
+                      else if (row.isHoliday) rowBgClass = "bg-amber-50/70 text-amber-700/80 font-medium";
+                      else if (row.isVacation) rowBgClass = "bg-rose-50/70 text-rose-700/80 font-medium";
+
+                      return (
+                        <tr key={row.day} class={`${rowBgClass} transition`}>
+                          <td class="px-2 py-2 border-r border-slate-100 text-center font-bold">{row.day}</td>
+                          {row.wpHours.map((hours, wpIdx) => {
+                            const isEditing = editingCell && editingCell.day === row.day && editingCell.type === 'wp' && editingCell.wpIndex === wpIdx;
+                            return (
+                              <td key={wpIdx} onClick={() => !isInactive && handleCellClick(row.day, 'wp', wpIdx)} class={`px-1.5 py-2 border-r border-slate-100 text-center cursor-pointer font-bold text-[13px] ${isInactive ? 'cursor-not-allowed' : 'hover:bg-cyan-50/50'}`}>
+                                {isEditing ? (
+                                  <input type="number" step="1" min="0" max="24" value={hours === 0 ? "" : hours} onChange={(e) => handleWpHourChange(row.day, wpIdx, e.target.value)} onBlur={handleCellBlur} onKeyDown={handleCellKeyDown} autoFocus class="w-full text-center py-0.5 border border-cyan-400 bg-white focus:outline-none focus:ring-1 focus:ring-cyan-500 rounded font-black text-slate-800" />
+                                ) : (hours > 0 ? hours : "")}
+                              </td>
+                            );
+                          })}
+                          <td class={`px-2 py-2 border-r border-slate-100 text-right font-extrabold text-[13px] text-slate-800 ${isOvertime ? 'text-rose-600 bg-rose-50' : ''}`}>{row.totalHours > 0 ? row.totalHours : ""}</td>
+                          <td onClick={() => !isInactive && handleCellClick(row.day, 'desc')} class={`px-3 py-2 border-r border-slate-100 cursor-pointer ${isInactive ? 'cursor-not-allowed' : 'hover:bg-cyan-50/50'}`}>
+                            {editingCell && editingCell.day === row.day && editingCell.type === 'desc' ? (
+                              <input type="text" value={row.description} onChange={(e) => handleDescChange(row.day, e.target.value)} onBlur={handleCellBlur} onKeyDown={handleCellKeyDown} autoFocus class="w-full px-2 py-0.5 border border-cyan-400 bg-white focus:outline-none focus:ring-1 focus:ring-cyan-500 rounded text-slate-800" />
+                            ) : (isInactive ? <span class="italic text-[11px]">{row.isHoliday && `Feiertag: ${row.holidayName}`}{row.isVacation && 'Urlaub'}</span> : <span class="text-slate-600 break-words line-clamp-2 font-medium" title={row.description}>{row.description}</span>)}
+                          </td>
+                          <td class="px-2 py-2 text-center">{isOvertime ? <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]" title="Arbeitszeit über 10 Stunden!">Zu viel!</span> : <span class="text-emerald-700 font-extrabold text-[11px]">OK</span>}</td>
+                        </tr>
+                      );
+                    })}
+                    <tr class="bg-slate-800 text-white font-bold text-sm">
+                      <td class="px-2 py-3 text-center border-r border-slate-700">∑</td>
+                      <td colSpan="6" class="px-4 py-3 border-r border-slate-700 text-right text-slate-400 text-xs uppercase tracking-wider">Summe Arbeitsstunden:</td>
+                      <td class="px-2 py-3 text-right text-cyan-400 font-black tracking-wide border-r border-slate-700 text-[14px]">{calculatedTotalHours}</td>
+                      <td colSpan="2" class="px-3 py-3 text-slate-400 font-semibold text-xs">Stunden für {currentMonthStat?.monthName} {currentMonthStat?.year} zugeordnet</td>
+                    </tr>
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+
+</body>
+</html>
