@@ -4,681 +4,695 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kratena Research Group</title>
+    <meta name="description" content="Kratena Research Group at TU Wien: bio-inspired terpenoid synthesis, chemical biology with photoaffinity probes, and machine learning for NMR and structure verification.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
     <style>
-        @keyframes blob {
-            0% { transform: translate(0px, 0px) scale(1); }
-            33% { transform: translate(30px, -50px) scale(1.1); }
-            66% { transform: translate(-20px, 20px) scale(0.9); }
-            100% { transform: translate(0px, 0px) scale(1); }
+        html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+        /* Scroll reveal */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.visible { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+            html { scroll-behavior: auto; }
         }
-        .animate-blob {
-            animation: blob 7s infinite;
+
+        /* Active nav link */
+        .nav-link.active { color: #2dd4bf; }
+        .nav-link.active::after { transform: scaleX(1); }
+        .nav-link::after {
+            content: ''; position: absolute; left: .75rem; right: .75rem; bottom: .25rem; height: 2px;
+            background: #2dd4bf; transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
         }
-        .animation-delay-2000 {
-            animation-delay: 2s;
+        .nav-link:hover::after { transform: scaleX(1); }
+
+        /* Subtle grid texture for light sections */
+        .grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(15,23,42,.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15,23,42,.04) 1px, transparent 1px);
+            background-size: 32px 32px;
         }
-        .animation-delay-4000 {
-            animation-delay: 4s;
-        }
-        html {
-            scroll-behavior: smooth;
+        .text-gradient {
+            background: linear-gradient(90deg, #fbbf24, #2dd4bf 50%, #a78bfa);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
         }
     </style>
 </head>
-<body class="min-h-screen bg-slate-50 font-sans selection:bg-teal-200 selection:text-teal-900">
+<body class="min-h-screen bg-white font-sans text-slate-700 antialiased selection:bg-teal-200 selection:text-teal-900">
+
     <!-- Navigation -->
-    <nav class="bg-slate-900/95 backdrop-blur-sm text-white fixed w-full z-50 border-b border-slate-700 transition-all duration-300">
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
-                <div class="flex items-center gap-2 font-bold text-xl tracking-wider text-teal-400 cursor-pointer" onclick="scrollToSection('#home')">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>
+                <a href="#home" class="flex items-center gap-2 font-display font-bold text-lg tracking-wider text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-teal-400"><path d="M12 2 20.66 7v10L12 22 3.34 17V7Z"/><circle cx="12" cy="12" r="3"/></svg>
                     <span>KRATENA GROUP</span>
+                </a>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="#research" class="nav-link relative px-3 py-2 text-sm font-medium uppercase tracking-wide hover:text-teal-300 transition-colors">Research</a>
+                    <a href="#news" class="nav-link relative px-3 py-2 text-sm font-medium uppercase tracking-wide hover:text-teal-300 transition-colors">News</a>
+                    <a href="#bio" class="nav-link relative px-3 py-2 text-sm font-medium uppercase tracking-wide hover:text-teal-300 transition-colors">The PI</a>
+                    <a href="#team" class="nav-link relative px-3 py-2 text-sm font-medium uppercase tracking-wide hover:text-teal-300 transition-colors">Team</a>
+                    <a href="#publications" class="nav-link relative px-3 py-2 text-sm font-medium uppercase tracking-wide hover:text-teal-300 transition-colors">Publications</a>
+                    <a href="#contact" class="nav-link relative px-3 py-2 text-sm font-medium uppercase tracking-wide hover:text-teal-300 transition-colors">Contact</a>
                 </div>
-                
-                <div class="hidden md:block">
-                    <div class="ml-10 flex items-baseline space-x-8">
-                        <a href="#home" onclick="scrollToSection('#home'); return false;" class="hover:text-teal-400 transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wide cursor-pointer">Home</a>
-                        <a href="#research" onclick="scrollToSection('#research'); return false;" class="hover:text-teal-400 transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wide cursor-pointer">Research</a>
-                        <a href="#bio" onclick="scrollToSection('#bio'); return false;" class="hover:text-teal-400 transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wide cursor-pointer">The PI</a>
-                        <a href="#publications" onclick="scrollToSection('#publications'); return false;" class="hover:text-teal-400 transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wide cursor-pointer">Publications</a>
-                        <a href="#team" onclick="scrollToSection('#team'); return false;" class="hover:text-teal-400 transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wide cursor-pointer">Team</a>
-                        <a href="#contact" onclick="scrollToSection('#contact'); return false;" class="hover:text-teal-400 transition-colors px-3 py-2 rounded-md text-sm font-medium uppercase tracking-wide cursor-pointer">Contact</a>
-                    </div>
-                </div>
-                
-                <div class="-mr-2 flex md:hidden">
-                    <button onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-slate-700 focus:outline-none">
-                        <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-                        <svg id="close-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 hidden"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                    </button>
-                </div>
+                <button id="menu-btn" aria-label="Open menu" class="md:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-white/10">
+                    <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    <svg id="close-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6 hidden"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
             </div>
         </div>
-
-        <!-- Mobile menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-b border-slate-700">
-            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-                <a href="#home" onclick="scrollToSection('#home'); toggleMobileMenu(); return false;" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium cursor-pointer">Home</a>
-                <a href="#research" onclick="scrollToSection('#research'); toggleMobileMenu(); return false;" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium cursor-pointer">Research</a>
-                <a href="#bio" onclick="scrollToSection('#bio'); toggleMobileMenu(); return false;" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium cursor-pointer">The PI</a>
-                <a href="#publications" onclick="scrollToSection('#publications'); toggleMobileMenu(); return false;" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium cursor-pointer">Publications</a>
-                <a href="#team" onclick="scrollToSection('#team'); toggleMobileMenu(); return false;" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium cursor-pointer">Team</a>
-                <a href="#contact" onclick="scrollToSection('#contact'); toggleMobileMenu(); return false;" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium cursor-pointer">Contact</a>
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-950/95 backdrop-blur border-b border-slate-800">
+            <div class="px-4 py-3 space-y-1">
+                <a href="#research" class="block px-3 py-2 rounded-md text-slate-200 hover:text-teal-300">Research</a>
+                <a href="#news" class="block px-3 py-2 rounded-md text-slate-200 hover:text-teal-300">News</a>
+                <a href="#bio" class="block px-3 py-2 rounded-md text-slate-200 hover:text-teal-300">The PI</a>
+                <a href="#team" class="block px-3 py-2 rounded-md text-slate-200 hover:text-teal-300">Team</a>
+                <a href="#publications" class="block px-3 py-2 rounded-md text-slate-200 hover:text-teal-300">Publications</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-slate-200 hover:text-teal-300">Contact</a>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section id="home" class="relative h-screen flex items-center justify-center bg-slate-900 overflow-hidden">
-        <div class="absolute inset-0 z-0">
-            <img src="./lab.jpg" alt="Lab Background" class="w-full h-full object-cover opacity-50">
-            <div class="absolute inset-0 bg-slate-900/30"></div>
-        </div>
+    <!-- Hero -->
+    <section id="home" class="relative min-h-screen flex items-center bg-slate-950 overflow-hidden">
+        <img src="./lab-hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-80">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-slate-950/10"></div>
+        <canvas id="mol-canvas" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
 
-        <div class="absolute inset-0 opacity-10 pointer-events-none">
-            <div class="absolute top-20 left-20 w-72 h-72 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
-            <div class="absolute top-20 right-20 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
-            <div class="absolute -bottom-8 left-1/2 w-72 h-72 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
-        </div>
-        
-        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
-            <div class="flex justify-center mb-6">
-                <div class="p-3 bg-slate-800/50 rounded-2xl border border-slate-700 backdrop-blur-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-12 w-12 text-teal-400"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
-                </div>
-            </div>
-            <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-6 tracking-tight drop-shadow-lg">
-                Kratena Research Group
-            </h1>
-            <p class="text-xl md:text-2xl text-slate-300 mb-8 font-light drop-shadow-md">
-                Exploring the frontiers of <span class="text-teal-400 font-medium">Organic Synthesis</span> and <span class="text-blue-400 font-medium">Medicinal Chemistry</span> at TU Wien.
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 w-full">
+            <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300 tracking-wide uppercase mb-8">
+                <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+                Institute of Applied Synthetic Chemistry · TU Wien
             </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="#research" onclick="scrollToSection('#research'); return false;" class="px-8 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-full font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:shadow-teal-500/25">
-                    Our Research
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m9 18 6-6-6-6"/></svg>
+            <h1 class="font-display text-5xl md:text-7xl font-bold text-white tracking-tight leading-[1.05] max-w-4xl">
+                From natural products<br>to <span class="text-gradient">probes and predictions</span>.
+            </h1>
+            <p class="mt-8 text-lg md:text-xl text-slate-300 font-light max-w-2xl leading-relaxed">
+                We combine <span class="text-amber-300 font-medium">bio-inspired synthesis</span>,
+                <span class="text-teal-300 font-medium">chemical biology</span> and
+                <span class="text-violet-300 font-medium">machine learning</span>
+                to make, probe and verify complex molecules.
+            </p>
+            <div class="mt-10 flex flex-col sm:flex-row gap-4">
+                <a href="#research" class="px-7 py-3 bg-teal-500 hover:bg-teal-400 text-slate-950 rounded-full font-semibold transition-all inline-flex items-center justify-center gap-2 shadow-lg shadow-teal-500/20">
+                    Explore our research
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
-                <a href="#publications" onclick="scrollToSection('#publications'); return false;" class="px-8 py-3 bg-slate-800/80 hover:bg-slate-700/80 text-white border border-slate-600 rounded-full font-semibold transition-all cursor-pointer backdrop-blur-sm">
-                    Publications
+                <a href="#news" class="px-7 py-3 bg-white/5 hover:bg-white/10 text-white border border-white/15 rounded-full font-semibold transition-all text-center backdrop-blur-sm">
+                    Latest news
+                </a>
+            </div>
+
+            <!-- Pillar quick links -->
+            <div class="mt-16 grid sm:grid-cols-3 gap-4 max-w-4xl">
+                <a href="#pillar-synthesis" class="group p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-amber-400/50 hover:bg-white/10 transition-all backdrop-blur-sm">
+                    <span class="text-xs font-mono text-amber-300">01</span>
+                    <p class="text-white font-semibold mt-1">Bio-inspired Synthesis</p>
+                    <p class="text-slate-400 text-sm">Rearranged terpenoids</p>
+                </a>
+                <a href="#pillar-chembio" class="group p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-teal-400/50 hover:bg-white/10 transition-all backdrop-blur-sm">
+                    <span class="text-xs font-mono text-teal-300">02</span>
+                    <p class="text-white font-semibold mt-1">Chemical Biology</p>
+                    <p class="text-slate-400 text-sm">Photoaffinity fragment probes</p>
+                </a>
+                <a href="#pillar-ml" class="group p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-violet-400/50 hover:bg-white/10 transition-all backdrop-blur-sm">
+                    <span class="text-xs font-mono text-violet-300">03</span>
+                    <p class="text-white font-semibold mt-1">Machine Learning</p>
+                    <p class="text-slate-400 text-sm">NMR prediction &amp; structure verification</p>
                 </a>
             </div>
         </div>
     </section>
 
-<!-- Research Section -->
-<section id="research" class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Research Focus</h2>
-            <div class="w-24 h-1 bg-teal-500 mx-auto rounded-full"></div>
-            <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-                Our group combines synthetic methodology with biological application to solve complex problems in molecular sciences.
-            </p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-12">
-            <!-- Research Topic 1 -->
-            <div class="bg-slate-50 rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center gap-4 mb-4">
-                    <div class="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-teal-600"><path d="M4.5 3h15"/><path d="M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"/><path d="M6 14h12"/></svg>
-                    </div>
-                    <h3 class="text-2xl font-bold text-slate-900">Bio-inspired synthesis of terpenoids</h3>
-                </div>
-               
-                <p class="text-slate-600 leading-relaxed">
-                    Our research in this area focuses on developing biomimetic strategies to access bioactive, rearranged terpenoids. We mimic nature's biosynthetic logic to efficiently transform abundant natural precursors into diverse libraries of high-value molecular scaffolds. This divergent, semi-synthetic platform serves as a powerful engine for uncovering new chemical entities and accelerating drug discovery.
-                </p> <br>
-				 <img src="./alsto1.png" alt="Bio-inspired synthesis of terpenoids graphic" class="w-full h-74 object-cover rounded-lg mb-4">
-            </div>       
+    <!-- Research -->
+    <section id="research" class="py-24 bg-white grid-bg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-20 reveal">
+                <p class="text-sm font-semibold tracking-widest uppercase text-teal-600 mb-3">Research</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">Three pillars, one molecular question.</h2>
+                <p class="mt-6 text-lg text-slate-600 leading-relaxed">
+                    We make complex molecules efficiently, find out what they bind in cells, and use data-driven models to check
+                    that the structures we and others report are correct. Each pillar feeds the others: natural product scaffolds
+                    become probe libraries, and machine learning flags misassigned natural products for synthesis to revisit.
+                </p>
+            </div>
 
-            <!-- Research Topic 2 -->
-            <div class="bg-slate-50 rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">             
-                <div class="flex items-center gap-4 mb-4">
-                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke="join="round" class="h-6 w-6 text-blue-600"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>
+            <div class="space-y-28">
+                <!-- Pillar 1 -->
+                <article id="pillar-synthesis" class="grid lg:grid-cols-2 gap-12 items-center reveal">
+                    <div>
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="font-mono text-sm font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">01</span>
+                            <span class="text-sm font-semibold tracking-wide uppercase text-amber-700">Bio-inspired Synthesis</span>
+                        </div>
+                        <h3 class="font-display text-3xl font-bold text-slate-900 mb-5">Bio-inspired synthesis of rearranged terpenoids</h3>
+                        <p class="text-slate-600 leading-relaxed text-lg">
+                            We develop biomimetic strategies to access bioactive, rearranged terpenoids. Following nature's biosynthetic
+                            logic, we turn abundant natural precursors into diverse libraries of high-value scaffolds. This divergent,
+                            semi-synthetic platform helps us find new chemical entities and speeds up drug discovery.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-800 border border-amber-200">Biomimetic rearrangements</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-800 border border-amber-200">Semi-synthesis</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-800 border border-amber-200">Divergent libraries</span>
+                        </div>
+                        <a href="https://pubs.acs.org/doi/10.1021/jacsau.5c00102" target="_blank" rel="noreferrer" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-900">
+                            Key paper: <em class="font-normal">JACS Au</em> 2025
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                        </a>
                     </div>
-                    <h3 class="text-2xl font-bold text-slate-900">Photoaffinity probes & MCRs</h3>
-                </div>
-                <p class="text-slate-600 leading-relaxed">
-                    In collaboration with Solgate GmbH, we are designing fragment-based photoaffinity probes.
-                    We develop novel methods to synthesize small molecules containing photoactive functional groups (diazirines),
-                    employing high-throughput synthesis to create libraries for biological evaluation.
-                </p> <br>
-				<img src="./MCR1.png" alt="Photoaffinity probes & MCRs graphic" class="w-full h-92 object-cover rounded-lg mb-4">
+                    <div class="rounded-3xl bg-white p-4 shadow-xl shadow-amber-900/5 ring-1 ring-slate-200">
+                        <img src="./alsto1.png" alt="Bio-inspired synthesis of terpenoids" class="w-full rounded-2xl" loading="lazy">
+                    </div>
+                </article>
+
+                <!-- Pillar 2 -->
+                <article id="pillar-chembio" class="grid lg:grid-cols-2 gap-12 items-center reveal">
+                    <div class="lg:order-2">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="font-mono text-sm font-bold text-teal-600 bg-teal-50 border border-teal-200 rounded-lg px-2.5 py-1">02</span>
+                            <span class="text-sm font-semibold tracking-wide uppercase text-teal-700">Chemical Biology</span>
+                        </div>
+                        <h3 class="font-display text-3xl font-bold text-slate-900 mb-5">Fully functionalized fragments for photoaffinity labeling</h3>
+                        <p class="text-slate-600 leading-relaxed text-lg">
+                            Together with Solgate GmbH, we design fragment-based photoaffinity probes that carry both a diazirine
+                            cross-linker and an alkyne retrieval handle. Our diazirine-tolerant, gold-catalysed A<sup>3</sup> coupling
+                            runs in water at room temperature and assembles these fragments in one step. It gave a library of more than 60
+                            probes, which label the proteome in human cells.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-teal-50 text-teal-800 border border-teal-200">Photoaffinity labeling</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-teal-50 text-teal-800 border border-teal-200">Multicomponent reactions</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-teal-50 text-teal-800 border border-teal-200">Chemoproteomics</span>
+                        </div>
+                        <a href="https://pubs.acs.org/doi/10.1021/acsbiomedchemau.6c00160" target="_blank" rel="noreferrer" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:text-teal-900">
+                            Key paper: <em class="font-normal">ACS Bio Med Chem Au</em> 2026
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                        </a>
+                    </div>
+                    <div class="lg:order-1 rounded-3xl bg-white p-4 shadow-xl shadow-teal-900/5 ring-1 ring-slate-200">
+                        <img src="./MCR1.png" alt="Photoaffinity probes assembled by multicomponent reactions" class="w-full rounded-2xl" loading="lazy">
+                    </div>
+                </article>
+
+                <!-- Pillar 3 -->
+                <article id="pillar-ml" class="grid lg:grid-cols-2 gap-12 items-center reveal">
+                    <div>
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="font-mono text-sm font-bold text-violet-600 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1">03</span>
+                            <span class="text-sm font-semibold tracking-wide uppercase text-violet-700">Machine Learning</span>
+                        </div>
+                        <h3 class="font-display text-3xl font-bold text-slate-900 mb-5">Data-centric machine learning for NMR and structure verification</h3>
+                        <p class="text-slate-600 leading-relaxed text-lg">
+                            Instead of modelling every physical effect, we bet on data: a large, carefully curated set of measured spectra
+                            already contains them. We curated 1.46 million <sup>13</sup>C NMR records and trained
+                            <strong class="text-slate-900">Simply2D</strong>, a set of 2D graph transformers. They predict shifts for
+                            <sup>13</sup>C, <sup>1</sup>H, <sup>11</sup>B, <sup>19</sup>F, <sup>29</sup>Si and <sup>31</sup>P, beat
+                            3D and DFT-based models on unseen natural products at a fraction of the cost, and have already led to
+                            revised structures for eight natural products.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Graph neural networks</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Dataset curation</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Structure revision</span>
+                        </div>
+                        <span class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-700">
+                            <span class="w-2 h-2 rounded-full bg-violet-500 animate-pulse"></span>
+                            Preprint coming soon on ChemRxiv
+                        </span>
+                    </div>
+                    <div class="rounded-3xl bg-white p-4 shadow-xl shadow-violet-900/5 ring-1 ring-slate-200">
+                        <img src="./simply2d.png" alt="Simply2D: dataset curation, graph transformer and structural verification of natural products" class="w-full rounded-2xl" loading="lazy">
+                    </div>
+                </article>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-    <!-- Bio Section -->
-    <section id="bio" class="py-20 bg-slate-50">
+    <!-- News -->
+    <section id="news" class="py-24 bg-slate-950 text-slate-300 relative overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-96 h-96 bg-violet-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-teal-600/20 rounded-full blur-3xl"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 reveal">
+                <p class="text-sm font-semibold tracking-widest uppercase text-teal-400 mb-3">News</p>
+                <h2 class="font-display text-4xl font-bold text-white tracking-tight">What's new in the group</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="reveal p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-violet-400/40 transition-colors">
+                    <p class="text-xs font-mono text-violet-300 mb-3">DEC 2026 · PREPRINT</p>
+                    <h3 class="text-white font-semibold text-lg mb-2">Simply2D is coming to ChemRxiv</h3>
+                    <p class="text-sm leading-relaxed">A simple 2D graph network, trained on a large curated dataset, gives accurate multinuclear NMR predictions and finds misassigned natural products. Our first machine learning paper.</p>
+                </div>
+                <div class="reveal p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-teal-400/40 transition-colors">
+                    <p class="text-xs font-mono text-teal-300 mb-3">OCT 2026 · PUBLICATION</p>
+                    <h3 class="text-white font-semibold text-lg mb-2">First chemical biology paper is out</h3>
+                    <p class="text-sm leading-relaxed">Fully functionalized fragments for photoaffinity labeling by mild A<sup>3</sup> coupling in water, with Solgate GmbH, in <em>ACS Bio &amp; Med Chem Au</em>.</p>
+                    <a href="https://pubs.acs.org/doi/10.1021/acsbiomedchemau.6c00160" target="_blank" rel="noreferrer" class="mt-4 inline-block text-sm font-semibold text-teal-300 hover:text-teal-200">Read the paper →</a>
+                </div>
+                <div class="reveal p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-amber-400/40 transition-colors">
+                    <p class="text-xs font-mono text-amber-300 mb-3">2026 · TEAM</p>
+                    <h3 class="text-white font-semibold text-lg mb-2">Welcome, David and Daniel!</h3>
+                    <p class="text-sm leading-relaxed">David Fröschl and Daniel Cieslak have joined the group as Master's students.</p>
+                    <a href="#team" class="mt-4 inline-block text-sm font-semibold text-amber-300 hover:text-amber-200">Meet the team →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PI -->
+    <section id="bio" class="py-24 bg-slate-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row gap-12 items-start">
-                <div class="w-full md:w-1/3">
-                    <div class="bg-white p-4 rounded-2xl shadow-lg rotate-1 hover:rotate-0 transition-transform duration-300">
-                        <div class="aspect-[3/4] bg-slate-200 rounded-xl flex flex-col items-center justify-center text-slate-400 mb-4 overflow-hidden relative">
-                            <img src="./kratena.jpg" alt="Dr. Nicolas Kratena" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <div class="w-full h-full absolute inset-0 flex items-center justify-center bg-slate-100" style="display:none;">
-                                <span class="text-xl font-bold text-slate-400">NK</span>
-                            </div>
+                <div class="w-full md:w-1/3 reveal">
+                    <div class="bg-white p-4 rounded-3xl shadow-xl ring-1 ring-slate-200">
+                        <div class="aspect-[3/4] bg-slate-200 rounded-2xl overflow-hidden">
+                            <img src="./kratena.jpg" alt="Dr. Nicolas Kratena" class="w-full h-full object-cover">
                         </div>
-                        <div class="text-center">
-                            <h3 class="text-xl font-bold text-slate-900">Dr. Nicolas Kratena</h3>
+                        <div class="text-center pt-5 pb-2">
+                            <h3 class="font-display text-xl font-bold text-slate-900">Dr. Nicolas Kratena</h3>
                             <p class="text-teal-600 font-medium">Principal Investigator</p>
-                            <div class="flex justify-center gap-3 mt-3">
-                                <a href="mailto:nicolas.kratena@tuwien.ac.at" class="p-2 bg-slate-100 rounded-full hover:bg-teal-50 text-slate-600 hover:text-teal-600 transition-colors">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            <div class="flex justify-center gap-3 mt-4">
+                                <a href="mailto:nicolas.kratena@tuwien.ac.at" title="Email" class="p-2.5 bg-slate-100 rounded-full hover:bg-teal-50 text-slate-600 hover:text-teal-600 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                                 </a>
-                                <a href="#" class="p-2 bg-slate-100 rounded-full hover:bg-teal-50 text-slate-600 hover:text-teal-600 transition-colors">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
-                                </a>
+                                <a href="https://orcid.org/0000-0002-3080-7214" target="_blank" rel="noreferrer" title="ORCID" class="px-3 py-2 bg-slate-100 rounded-full hover:bg-teal-50 text-slate-600 hover:text-teal-600 transition-colors text-xs font-bold">ORCID</a>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="w-full md:w-2/3">
-                    <h2 class="text-3xl font-bold text-slate-900 mb-6">Principal Investigator</h2>
-                    <div class="prose prose-slate max-w-none text-slate-600 mb-8">
-                        <p class="text-lg">
-                            Dr. Nicolas Kratena is currently a Principal Investigator at TU Wien, leading research projects in bio-inspired synthesis 
-                            and medicinal chemistry. With a strong foundation in organic synthesis from his education at TU Wien and postdoctoral 
-                            research at the University of Oxford, his group tackles challenges at the interface of chemistry and biology.
-                        </p>
-                    </div>
+                <div class="w-full md:w-2/3 reveal">
+                    <p class="text-sm font-semibold tracking-widest uppercase text-teal-600 mb-3">The PI</p>
+                    <h2 class="font-display text-4xl font-bold text-slate-900 tracking-tight mb-6">Principal Investigator</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed mb-10">
+                        Dr. Nicolas Kratena leads a research group at TU Wien working on bio-inspired synthesis, chemical biology and
+                        machine learning for chemistry. He trained in organic synthesis at TU Wien and did postdoctoral research at the
+                        University of Oxford. His group works at the interface of chemistry, biology and data science.
+                    </p>
 
-                    <div class="space-y-6">
+                    <div class="grid lg:grid-cols-2 gap-10">
                         <div>
-                            <h4 class="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-3">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-500"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                                Education & Experience
+                            <h4 class="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-500"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                Education &amp; Experience
                             </h4>
-                            <ul class="border-l-2 border-slate-200 pl-4 space-y-4">
+                            <ul class="border-l-2 border-slate-200 pl-5 space-y-5">
                                 <li class="relative">
-                                    <div class="absolute -left-[21px] top-1.5 w-3 h-3 rounded-full bg-teal-500 border-2 border-white"></div>
+                                    <div class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-teal-500 ring-4 ring-slate-50"></div>
                                     <span class="block text-sm text-slate-500 font-semibold">2022 – Present</span>
                                     <span class="block text-slate-900 font-medium">Principal Investigator</span>
-                                    <span class="text-slate-600">TU Wien, Austria</span>
+                                    <span class="text-slate-600 text-sm">TU Wien, Austria</span>
                                 </li>
                                 <li class="relative">
-                                    <div class="absolute -left-[21px] top-1.5 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
+                                    <div class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-slate-300 ring-4 ring-slate-50"></div>
                                     <span class="block text-sm text-slate-500 font-semibold">2020 – 2022</span>
                                     <span class="block text-slate-900 font-medium">Postdoctoral Research</span>
-                                    <span class="text-slate-600">University of Oxford (Prof. Timothy J. Donohoe)</span>
-                                </li>
-								 <li class="relative">
-                                    <div class="absolute -left-[21px] top-1.5 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
-                                    <span class="block text-sm text-slate-500 font-semibold">2019 – 2020</span>
-                                    <span class="block text-slate-900 font-medium">Postdoctoral Research</span>
-                                    <span class="text-slate-600">TU Wien (Prof. Marko D. Mihovilovic & Dr. Christian Stanetty)</span>
+                                    <span class="text-slate-600 text-sm">University of Oxford (Prof. Timothy J. Donohoe)</span>
                                 </li>
                                 <li class="relative">
-                                    <div class="absolute -left-[21px] top-1.5 w-3 h-3 rounded-full bg-slate-300 border-2 border-white"></div>
+                                    <div class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-slate-300 ring-4 ring-slate-50"></div>
+                                    <span class="block text-sm text-slate-500 font-semibold">2019 – 2020</span>
+                                    <span class="block text-slate-900 font-medium">Postdoctoral Research</span>
+                                    <span class="text-slate-600 text-sm">TU Wien (Prof. Marko D. Mihovilovic &amp; Dr. Christian Stanetty)</span>
+                                </li>
+                                <li class="relative">
+                                    <div class="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-slate-300 ring-4 ring-slate-50"></div>
                                     <span class="block text-sm text-slate-500 font-semibold">2015 – 2019</span>
                                     <span class="block text-slate-900 font-medium">Ph.D. Natural Sciences</span>
-                                    <span class="text-slate-600">TU Wien (Prof. Peter Gärtner & Dr. Valentin Enev)</span>
+                                    <span class="text-slate-600 text-sm">TU Wien (Prof. Peter Gärtner &amp; Dr. Valentin Enev)</span>
                                 </li>
                             </ul>
                         </div>
 
-                       <div>
-    <h4 class="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-3">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-blue-500"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        Grants & Awards
-    </h4>
-    <div class="flex flex-wrap gap-2">
-        <a href="https://www.fwf.ac.at/forschungsradar/10.55776/PAT4180423" target="_blank" rel="noopener noreferrer" class="inline-block">
-            <span class="px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full border border-blue-100">FWF Stand-Alone Project (2024)</span>
-        </a>
-        <a href="https://projekte.ffg.at/projekt/5136763" target="_blank" rel="noopener noreferrer" class="inline-block">
-            <span class="px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full border border-blue-100">FFG BRIDGE (2025)</span>
-        </a>
-        <a href="https://www.fwf.ac.at/forschungsradar/10.55776/J4483" target="_blank" rel="noopener noreferrer" class="inline-block">
-            <span class="px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full border border-blue-100">FWF Erwin-Schrödinger Fellowship (2020)</span>
-        </a>
-    </div>
-</div>
+                        <div>
+                            <h4 class="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-500"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                                Grants &amp; Awards
+                            </h4>
+                            <div class="space-y-3">
+                                <a href="https://projekte.ffg.at/projekt/5136763" target="_blank" rel="noreferrer" class="flex items-center justify-between p-4 rounded-xl bg-white ring-1 ring-slate-200 hover:ring-teal-300 hover:shadow-md transition-all">
+                                    <span class="font-medium text-slate-900">FFG BRIDGE</span><span class="text-sm text-slate-500">2025</span>
+                                </a>
+                                <a href="https://www.fwf.ac.at/forschungsradar/10.55776/PAT4180423" target="_blank" rel="noreferrer" class="flex items-center justify-between p-4 rounded-xl bg-white ring-1 ring-slate-200 hover:ring-teal-300 hover:shadow-md transition-all">
+                                    <span class="font-medium text-slate-900">FWF Stand-Alone Project</span><span class="text-sm text-slate-500">2024</span>
+                                </a>
+                                <a href="https://www.fwf.ac.at/forschungsradar/10.55776/J4483" target="_blank" rel="noreferrer" class="flex items-center justify-between p-4 rounded-xl bg-white ring-1 ring-slate-200 hover:ring-teal-300 hover:shadow-md transition-all">
+                                    <span class="font-medium text-slate-900">FWF Erwin Schrödinger Fellowship</span><span class="text-sm text-slate-500">2020</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
- <!-- Team Section -->
-    <section id="team" class="py-20 bg-slate-50">
+
+    <!-- Team -->
+    <section id="team" class="py-24 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10 mx-auto text-teal-500 mb-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <h2 class="text-3xl font-bold text-slate-900">Group Members</h2>
-                <p class="mt-4 text-slate-600">Meet the team driving our research forward.</p>
+            <div class="mb-14 reveal">
+                <p class="text-sm font-semibold tracking-widest uppercase text-teal-600 mb-3">Team</p>
+                <h2 class="font-display text-4xl font-bold text-slate-900 tracking-tight">Group members</h2>
+                <p class="mt-4 text-lg text-slate-600">The people driving our research forward.</p>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- PI Card -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-center">
-                    <div class="w-24 h-24 mx-auto bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-400 overflow-hidden border-2 border-white shadow-inner">
-                        <img src="./kaiser.jpg" alt="Dr. Maximilian Kaiser" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="w-full h-full absolute flex items-center justify-center" style="display:none;">
-                            <span class="text-xl font-bold text-slate-400">NK</span>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-slate-900">Dr. Maximilian Kaiser</h3>
-                     <p class="text-sm text-slate-500 mb-2">Postdoctoral Researcher</p>
-					<span class="inline-block mt-2 px-3 py-1 bg-teal-50 text-teal-700 text-xs rounded-full">
-                        Current Member
-                    </span>
-                </div>
-
-                <!-- Team Members -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-center hover:shadow-md transition-shadow">
-                    <div class="w-24 h-24 mx-auto bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-400 border-2 border-white shadow-inner overflow-hidden">
-                        <img src="./heinzig.jpg" alt="Dipl.-Ing. Nicolas Heinzig" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="w-full h-full absolute flex items-center justify-center" style="display:none;">
-                            <span class="text-xl font-bold text-slate-400">NH</span>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-slate-900">Dipl.-Ing. Nicolas Heinzig</h3>
-                    <p class="text-sm text-slate-500 mb-2">PhD Student</p>
-                    <span class="inline-block mt-2 px-3 py-1 bg-teal-50 text-teal-700 text-xs rounded-full">
-                        Current Member
-                    </span>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-center hover:shadow-md transition-shadow">
-                    <div class="w-24 h-24 mx-auto bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-400 border-2 border-white shadow-inner overflow-hidden">
-                        <img src="./bauhoff.jpg" alt="Thomas Bauhoff, MSc" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="w-full h-full absolute flex items-center justify-center" style="display:none;">
-                            <span class="text-xl font-bold text-slate-400">TB</span>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-slate-900">Thomas Bauhoff, MSc</h3>
-                    <p class="text-sm text-slate-500 mb-2">PhD Student</p>
-                    <span class="inline-block mt-2 px-3 py-1 bg-teal-50 text-teal-700 text-xs rounded-full">
-                        Current Member
-                    </span>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-center hover:shadow-md transition-shadow">
-                    <div class="w-24 h-24 mx-auto bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-400 border-2 border-white shadow-inner overflow-hidden">
-                        <img src="./gartlgruber.jpg" alt="Pia Gartlgruber, MSc" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="w-full h-full absolute flex items-center justify-center" style="display:none;">
-                            <span class="text-xl font-bold text-slate-400">PG</span>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-slate-900">Pia Gartlgruber, MSc</h3>
-                    <p class="text-sm text-slate-500 mb-2">PhD Student</p>
-                    <span class="inline-block mt-2 px-3 py-1 bg-teal-50 text-teal-700 text-xs rounded-full">
-                        Current Member
-                    </span>
-                </div>
-            </div>
-           
-        </div>
-    </section>
-   <!-- Publications Section -->
-    <section id="publications" class="py-20 bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10 mx-auto text-teal-500 mb-4"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                <h2 class="text-3xl font-bold text-slate-900">Publications</h2>
-            </div>
-
-            <div class="space-y-12">
-                <div>
-                    <h3 class="text-xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-6 flex items-center gap-2">
-                        <span class="w-2 h-8 bg-teal-500 rounded-full"></span>
-                        Independent Work <span class="text-sm font-normal text-slate-500 ml-2">(2023 – Present)</span>
-                    </h3>
-                    <div class="space-y-4">
-                        
-                        <!-- Item 22 (Beilstein) -->
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-700 hover:bg-slate-50 p-3 rounded-lg transition-colors border border-transparent hover:border-slate-100 items-start">
-                            <span class="font-mono text-teal-500 font-bold w-8 flex-shrink-0 pt-1">22.</span>
-                            <div class="flex-grow">
-                                <p><strong>N. Kratena*</strong>, N. Heinzig, P. Gärtner, <em>Beilstein J. Org. Chem. </em> <strong>2026</strong>, 22, 289-343.</p>
-                            </div>
-                            <a href="https://www.beilstein-journals.org/bjoc/articles/22/21" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <!-- Item 21 (JOC - Note: You had two item 21s in your source) -->
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-700 hover:bg-slate-50 p-3 rounded-lg transition-colors border border-transparent hover:border-slate-100 items-start">
-                            <span class="font-mono text-teal-500 font-bold w-8 flex-shrink-0 pt-1">21.</span>
-                            <div class="flex-grow">
-                                <p>L. Wiener, M. Kaiser, <strong>N. Kratena</strong>, P. J. Gritsch*, P. Gärtner, <em>J. Org. Chem.</em> <strong>2025</strong>, 90, 17588–17593.</p>
-                            </div>
-                            <a href="https://pubs.acs.org/doi/10.1021/acs.joc.5c02433" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <!-- Item 20 -->
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-700 hover:bg-slate-50 p-3 rounded-lg transition-colors border border-transparent hover:border-slate-100 items-start">
-                            <span class="font-mono text-teal-500 font-bold w-8 flex-shrink-0 pt-1">20.</span>
-                            <div class="flex-grow">
-                                <p>C. Suster, <strong>N. Kratena</strong>, K. Bocharov, C. Stanetty*, <em>J. Org. Chem.</em> <strong>2025</strong>, 90, 14328.</p>
-                            </div>
-                            <a href="https://pubs.acs.org/doi/10.1021/acs.joc.5c01792" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <!-- Item 19 -->
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-700 hover:bg-slate-50 p-3 rounded-lg transition-colors border border-transparent hover:border-slate-100 items-start">
-                            <span class="font-mono text-teal-500 font-bold w-8 flex-shrink-0 pt-1">19.</span>
-                            <div class="flex-grow">
-                                <p>J. Breinsperger, M. Kaiser*, <strong>N. Kratena</strong>, P. Gärtner, <em>ChemistryEurope</em> <strong>2025</strong>, 30, 2500110.</p>
-                            </div>
-                            <a href="https://chemistry-europe.onlinelibrary.wiley.com/doi/epdf/10.1002/ceur.202500110" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <!-- Item 18 -->
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-700 hover:bg-slate-50 p-3 rounded-lg transition-colors border border-transparent hover:border-slate-100 items-start">
-                            <span class="font-mono text-teal-500 font-bold w-8 flex-shrink-0 pt-1">18.</span>
-                            <div class="flex-grow">
-                                <p>D. Fröschl, <strong>N. Kratena</strong>, B. Stöger*, A. Virovets, T. Wolflehner, <em>Acta Cryst. B</em> <strong>2025</strong>, 81.</p>
-                            </div>
-                            <a href="https://journals.iucr.org/b/issues/2025/06/00/dk5140/dk5140.pdf" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <!-- Item 17 -->
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-700 hover:bg-slate-50 p-3 rounded-lg transition-colors border border-transparent hover:border-slate-100 items-start">
-                            <span class="font-mono text-teal-500 font-bold w-8 flex-shrink-0 pt-1">17.</span>
-                            <div class="flex-grow">
-                                <p><strong>N. Kratena</strong>*, M. Kaiser, K. Naumov, M. Waxmann, P. Gärtner, <em>JACS Au</em> <strong>2025</strong>, 5, 1076.</p>
-                            </div>
-                            <a href="https://pubs.acs.org/doi/10.1021/jacsau.5c00102" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <!-- Item 16 -->
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-700 hover:bg-slate-50 p-3 rounded-lg transition-colors border border-transparent hover:border-slate-100 items-start">
-                            <span class="font-mono text-teal-500 font-bold w-8 flex-shrink-0 pt-1">16.</span>
-                            <div class="flex-grow">
-                                <p><strong>N. Kratena</strong>*, M. Weil, P. Gärtner, <em>Org. Biomol. Chem.</em> <strong>2023</strong>, 21, 6317.</p>
-                            </div>
-                            <a href="https://pubs.rsc.org/en/content/articlepdf/2023/ob/d3ob01001e" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- Pre-Independent Work -->
-                <div>
-                    <h3 class="text-xl font-bold text-slate-900 border-b border-slate-200 pb-2 mb-6 flex items-center gap-2">
-                        <span class="w-2 h-8 bg-slate-400 rounded-full"></span>
-                        Pre-Independent Work <span class="text-sm font-normal text-slate-500 ml-2">(Selected)</span>
-                    </h3>
-                    
-                    <!-- Container for Pre-Independent items -->
-                    <div class="space-y-4">
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">15.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal">D. Aleksza, A. Spiridon, M. Tarkka, M.-T. Hauser, S. Hann, E. Oburger, T. Causon, <strong>N. Kratena</strong>, C. Stanetty, T. S. George, J. Russell, E. Oburger, <em>Plant Sci.</em> <strong>2023</strong>, 111919.</p>
-                            </div>
-                            <a href="https://www.sciencedirect.com/science/article/pii/S0168945223003369" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-                        
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">14.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal">A. Spiridon, E. Oburger, Y. Valadbeigi, T. Kloimböck, C. Stanetty, <strong>N. Kratena</strong>, M. Draskovits, T. Causon, S. Hann, <em>Anal. Chim. Acta</em> <strong>2023</strong>, 1278, 341718.</p>
-                            </div>
-                            <a href="https://www.sciencedirect.com/science/article/pii/S000326702300939X" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">13.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, M. Draskovits, N. Biedermann, E. Oburger, C. Stanetty, <em>J. Label. Compd. Radiopharm.</em> <strong>2023</strong>, 1-7.</p>
-                            </div>
-                            <a href="https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/full/10.1002/jlcr.4064" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">12.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, B. Marinic, T. J. Donohoe, <em>Chem. Sci.</em> <strong>2022</strong>, 13, 14213.</p>
-                            </div>
-                            <a href="https://pubs.rsc.org/en/content/articlehtml/2022/sc/d2sc04638e" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">11.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, O. Hoff, D. Aynetdinova, K. E. Christensen, T. J. Donohoe, <em>Chem. Eur. J.</em> <strong>2022</strong>, 28, 202202464.</p>
-                            </div>
-                            <a href="https://chemistry-europe.onlinelibrary.wiley.com/doi/full/10.1002/chem.202202464" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">10.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal">M. Kischkewitz, B. Marinic, <strong>N. Kratena</strong>, Y. Lai, H. B. Hepburn, M. Dow, K. E. Christensen, T. J. Donohoe, <em>Angew. Chem. Int. Ed.</em> <strong>2022</strong>, 61, e20220468.</p>
-                            </div>
-                            <a href="https://onlinelibrary.wiley.com/doi/full/10.1002/anie.202204682" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">9.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, T. Gökler, L. Maltrovsky, E. Oburger, C. Stanetty, <em>Chem. Eur. J.</em> <strong>2021</strong>, 27, 577.</p>
-                            </div>
-                            <a href="https://chemistry-europe.onlinelibrary.wiley.com/doi/full/10.1002/chem.202004004" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">8.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, S. Pfeffer, V. S. Enev, G. Gmeiner, P. Gärtner, <em>Steroids</em> <strong>2020</strong>, 164, 108716.</p>
-                            </div>
-                            <a href="https://www.sciencedirect.com/science/article/pii/S0039128X20301422" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">7.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal">L. Göschl, G. Gmeiner, V. S. Enev, <strong>N. Kratena</strong>, P. Gärtner, G. Forsdahl, <em>Drug Test Anal.</em> <strong>2020</strong>, 12, 1031.</p>
-                            </div>
-                            <a href="https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/full/10.1002/dta.2805" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">6.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, N. Biedermann, B. Stojanovic, L. Göschl, V. S. Enev, G. Gmeiner, P. Gärtner, <em>Steroids</em> <strong>2019</strong>, 150.</p>
-                            </div>
-                            <a href="https://www.sciencedirect.com/science/article/pii/S0039128X19301205" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">5.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, V. S. Enev, G. Gmeiner, P. Gärtner, <em>Monatsh. Chem.</em> <strong>2019</strong>, 150, 843.</p>
-                            </div>
-                            <a href="https://link.springer.com/article/10.1007/s00706-019-02424-4" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">4.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal">D. Dreier, M. Resetar, V. Temml, L. Rycek, <strong>N. Kratena</strong>, M. Schnürch, D. Schuster, V. Dirsch, M. D. Mihovilovic, <em>Org. Biomol. Chem.</em> <strong>2018</strong>, 16, 7019.</p>
-                            </div>
-                            <a href="https://pubs.rsc.org/en/content/articlehtml/2018/ob/c8ob01745j" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">3.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, S. M. Pilz, M. Weil, G. Gmeiner, V. S. Enev, P. Gärtner, <em>Org. Biomol. Chem.</em> <strong>2018</strong>, 16, 2508.</p>
-                            </div>
-                            <a href="https://pubs.rsc.org/en/content/articlehtml/2018/ob/c8ob00122g" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">2.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, B. Stöger, M. Weil, V. S. Enev, P. Gärtner, <em>Tetrahedron Lett.</em> <strong>2017</strong>, 58, 1316.</p>
-                            </div>
-                            <a href="https://www.sciencedirect.com/science/article/pii/S0040403917302277" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-4 text-slate-600 text-sm hover:bg-slate-50 p-3 rounded-lg transition-colors items-start">
-                            <span class="font-mono text-slate-400 font-bold w-8 flex-shrink-0 pt-1">1.</span>
-                            <div class="flex-grow">
-                                <p class="font-normal"><strong>N. Kratena</strong>, V. S. Enev, G. Gmeiner, P. Gärtner, <em>Steroids</em> <strong>2016</strong>, 115, 75.</p>
-                            </div>
-                            <a href="https://www.sciencedirect.com/science/article/pii/S0039128X1630109X" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded transition-colors flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-                                [PDF]
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Rendered from the TEAM list in the script below -->
+            <div id="team-grid" class="space-y-12"></div>
         </div>
     </section>
 
-   
+    <!-- Publications -->
+    <section id="publications" class="py-24 bg-slate-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 reveal">
+                <p class="text-sm font-semibold tracking-widest uppercase text-teal-600 mb-3">Publications</p>
+                <h2 class="font-display text-4xl font-bold text-slate-900 tracking-tight">Publications</h2>
+                <p class="mt-4 text-slate-600">* corresponding author</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-10" id="pub-filters"></div>
+
+            <div id="pub-preprints"></div>
+            <div id="pub-list" class="space-y-3"></div>
+        </div>
+    </section>
 
     <!-- Footer -->
-    <footer id="contact" class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+    <footer id="contact" class="bg-slate-950 text-slate-400 py-16 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid md:grid-cols-3 gap-12">
                 <div>
-                    <h3 class="text-white text-lg font-bold mb-4 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-500"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>
+                    <h3 class="text-white font-display text-lg font-bold mb-4 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-400"><path d="M12 2 20.66 7v10L12 22 3.34 17V7Z"/><circle cx="12" cy="12" r="3"/></svg>
                         Kratena Group
                     </h3>
-                    <p class="text-sm leading-relaxed mb-4">
+                    <p class="text-sm leading-relaxed">
                         Institute of Applied Synthetic Chemistry<br>
                         Technische Universität Wien
                     </p>
+                    <p class="text-sm leading-relaxed mt-4 text-slate-500">
+                        Interested in joining? We welcome enquiries from motivated students and postdocs in synthesis,
+                        chemical biology or chemical machine learning.
+                    </p>
                 </div>
-                
                 <div>
                     <h3 class="text-white text-lg font-bold mb-4">Contact</h3>
-                    <ul class="space-y-3">
+                    <ul class="space-y-3 text-sm">
                         <li class="flex items-start gap-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-500 flex-shrink-0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                            <span class="text-sm">
-                                TU Wien<br>
-                                Getreidemarkt 9<br>
-                                A-1060, Vienna, Austria
-                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-400 flex-shrink-0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span>TU Wien<br>Getreidemarkt 9<br>A-1060 Vienna, Austria</span>
                         </li>
                         <li class="flex items-center gap-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-500 flex-shrink-0"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                            <a href="mailto:nicolas.kratena@tuwien.ac.at" class="text-sm hover:text-white transition-colors">
-                                nicolas.kratena@tuwien.ac.at
-                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-teal-400 flex-shrink-0"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            <a href="mailto:nicolas.kratena@tuwien.ac.at" class="hover:text-white transition-colors">nicolas.kratena@tuwien.ac.at</a>
                         </li>
                     </ul>
                 </div>
-
                 <div>
                     <h3 class="text-white text-lg font-bold mb-4">Links</h3>
                     <ul class="space-y-2 text-sm">
-                        <li><a href="https://www.tuwien.at/" target="_blank" rel="noreferrer" class="hover:text-teal-400 transition-colors">TU Wien</a></li>
-                        <li><a href="https://www.ias.tuwien.ac.at/" class="hover:text-teal-400 transition-colors">Institute of Applied Synthetic Chemistry</a></li>
+                        <li><a href="https://www.tuwien.at/" target="_blank" rel="noreferrer" class="hover:text-teal-300 transition-colors">TU Wien</a></li>
+                        <li><a href="https://www.ias.tuwien.ac.at/" target="_blank" rel="noreferrer" class="hover:text-teal-300 transition-colors">Institute of Applied Synthetic Chemistry</a></li>
+                        <li><a href="https://orcid.org/0000-0002-3080-7214" target="_blank" rel="noreferrer" class="hover:text-teal-300 transition-colors">ORCID</a></li>
                     </ul>
                 </div>
             </div>
             <div class="mt-12 pt-8 border-t border-slate-800 text-center text-xs">
-                <p>&copy; <span id="year"></span> Kratena Research Group. All rights reserved.</p>
+                <p>&copy; <span id="year"></span> Kratena Research Group</p>
             </div>
         </div>
     </footer>
 
     <script>
-        // Set current year
+        /* =========================================================
+           CONTENT: edit these lists to update the site
+           ========================================================= */
+
+        // Team. photo: file name in this folder, or null for an initials avatar.
+        const TEAM = [
+            { group: 'Postdoctoral Researchers', members: [
+                { name: 'Dr. Maximilian Kaiser', photo: 'kaiser.jpg' },
+            ]},
+            { group: 'PhD Students', members: [
+                { name: 'Dipl.-Ing. Nicolas Heinzig', photo: 'heinzig.jpg' },
+                { name: 'Thomas Bauhoff, MSc', photo: 'bauhoff.jpg' },
+                { name: 'Pia Gartlgruber, MSc', photo: 'gartlgruber.jpg' },
+            ]},
+            { group: "Master's Students", members: [
+                { name: 'David Fröschl', photo: null },
+                { name: 'Daniel Cieslak', photo: null },
+            ]},
+        ];
+
+        // Preprints (shown above the numbered list). url: null shows "coming soon".
+        const PREPRINTS = [
+            { cat: 'ml', authors: '<b>N. Kratena*</b>, P. B. Gartlgruber, D. Fröschl, P. Gärtner',
+              title: 'A Large Curated Dataset Teaches a Simple 2D Graph Network High-Accuracy NMR Chemical Shift Predictions and Identifies Misassigned Natural Products',
+              cite: '<i>ChemRxiv</i> <b>2026</b>.', url: null },
+        ];
+
+        // Publications, newest first. type: 'independent' | 'pre'
+        // cat: 'synthesis' (target-oriented) | 'methodology' | 'chembio' | 'ml' | 'misc'
+        // review: true adds the Review glyph next to the cat glyph
+        const PUBS = [
+            { n: 24, type: 'independent', cat: 'chembio', title: 'Direct Assembly of a Fully Functionalized-Fragment Library for Photoaffinity Labeling Applications via Mild A<sup>3</sup>-Coupling in Water', authors: 'T. Bauhoff, A. Federici, A. Gollner, P. Gärtner, <b>N. Kratena*</b>', cite: '<i>ACS Bio Med Chem Au</i> <b>2026</b>, 6, 752–760.', url: 'https://doi.org/10.1021/acsbiomedchemau.6c00160' },
+            { n: 23, type: 'independent', cat: 'misc', title: 'New Chromatographic and Data Evaluation Approaches for the Comprehensive Investigation of Metal-Phytosiderophore-Complex Dynamics', authors: 'L. Zellner, A. Spiridon, S. Kumari, S. Braeuer, <b>N. Kratena</b>, C. Stanetty, E. Oburger, T. Causon, C. W. Klampfl, S. Hann', cite: '<i>Anal. Chim. Acta</i> <b>2026</b>, 1419, 345965.', url: 'https://doi.org/10.1016/j.aca.2026.345965' },
+            { n: 22, type: 'independent', cat: 'synthesis', review: true, title: 'Ring Contraction and Ring Expansion Reactions in Terpenoid Biosynthesis and Their Application to Total Synthesis', authors: '<b>N. Kratena*</b>, N. Heinzig, P. Gärtner', cite: '<i>Beilstein J. Org. Chem.</i> <b>2026</b>, 22, 289–343.', url: 'https://doi.org/10.3762/bjoc.22.21' },
+            { n: 21, type: 'independent', cat: 'methodology', title: 'Selective Monoreduction of 2,4-Diazido-Dideoxy Hexoses by Hydrogenation over Lindlar Catalyst', authors: 'L. Wiener, M. Kaiser, <b>N. Kratena</b>, P. J. Gritsch*, P. Gärtner', cite: '<i>J. Org. Chem.</i> <b>2025</b>, 90, 17588–17593.', url: 'https://doi.org/10.1021/acs.joc.5c02433' },
+            { n: 20, type: 'independent', cat: 'methodology', title: 'Organocatalytic Stetter Cyclization of Pentoses for the Synthesis of Polyhydroxylated Cyclopentanone Scaffolds', authors: 'C. Suster, <b>N. Kratena</b>, K. Bocharov, C. Stanetty*', cite: '<i>J. Org. Chem.</i> <b>2025</b>, 90, 14328–14332.', url: 'https://doi.org/10.1021/acs.joc.5c01792' },
+            { n: 19, type: 'independent', cat: 'methodology', title: 'Development of an Efficient Stereoretentive <i>Para</i>-Claisen-Cope Rearrangement', authors: 'J. Breinsperger, M. Kaiser*, <b>N. Kratena</b>, P. Gärtner', cite: '<i>ChemistryEurope</i> <b>2025</b>, 3, e202500110.', url: 'https://doi.org/10.1002/ceur.202500110' },
+            { n: 18, type: 'independent', cat: 'misc', title: 'OD (Order–Disorder) Interpretation and Diffuse Scattering Analysis of an Organic Polytype with Allotwin Character: A Detailed How-To', authors: 'D. Fröschl, <b>N. Kratena</b>, B. Stöger*, A. Virovets, T. Wolflehner', cite: '<i>Acta Cryst. B</i> <b>2025</b>, 81, 550–564.', url: 'https://doi.org/10.1107/S205252062500914X' },
+            { n: 17, type: 'independent', cat: 'synthesis', title: 'Bioinspired Synthesis of Alstoscholarinoids A and B', authors: '<b>N. Kratena*</b>, M. Kaiser, K. Naumov, M. Waxmann, P. Gärtner', cite: '<i>JACS Au</i> <b>2025</b>, 5, 1076–1082.', url: 'https://doi.org/10.1021/jacsau.5c00102' },
+            { n: 16, type: 'independent', cat: 'synthesis', title: 'A Biomimetic Approach for the Concise Total Synthesis of Greenwaylactams A–C', authors: '<b>N. Kratena*</b>, M. Weil, P. Gärtner', cite: '<i>Org. Biomol. Chem.</i> <b>2023</b>, 21, 6317–6319.', url: 'https://doi.org/10.1039/D3OB01001E' },
+            { n: 15, type: 'pre', cat: 'misc', title: 'Phytosiderophore Pathway Response in Barley Exposed to Iron, Zinc or Copper Starvation', authors: 'D. Aleksza, A. Spiridon, M. Tarkka, M.-T. Hauser, S. Hann, T. Causon, <b>N. Kratena</b>, C. Stanetty, T. S. George, J. Russell, E. Oburger', cite: '<i>Plant Sci.</i> <b>2024</b>, 339, 111919.', url: 'https://doi.org/10.1016/j.plantsci.2023.111919' },
+            { n: 14, type: 'pre', cat: 'misc', title: 'Surveying the Mugineic Acid Family: Ion Mobility – Quadrupole Time-of-Flight Mass Spectrometry (IM-QTOFMS) Characterization and Tandem Mass Spectrometry (LC-ESI-MS/MS) Quantification of All Eight Naturally Occurring Phytosiderophores', authors: 'A. Spiridon, E. Oburger, Y. Valadbeigi, T. Kloimböck, C. Stanetty, <b>N. Kratena</b>, M. Draskovits, T. Causon, S. Hann', cite: '<i>Anal. Chim. Acta</i> <b>2023</b>, 1278, 341718.', url: 'https://doi.org/10.1016/j.aca.2023.341718' },
+            { n: 13, type: 'pre', cat: 'synthesis', title: 'Total Synthesis of [<sup>13</sup>C<sub>2</sub>]-Labeled Phytosiderophores of the Mugineic and Avenic Acid Families', authors: '<b>N. Kratena</b>, M. Draskovits, N. Biedermann, E. Oburger, C. Stanetty', cite: '<i>J. Label. Compd. Radiopharm.</i> <b>2023</b>, 66, 428–434.', url: 'https://doi.org/10.1002/jlcr.4064' },
+            { n: 12, type: 'pre', cat: 'methodology', review: true, title: 'Recent Advances in the Dearomative Functionalisation of Heteroarenes', authors: '<b>N. Kratena</b>, B. Marinic, T. J. Donohoe', cite: '<i>Chem. Sci.</i> <b>2022</b>, 13, 14213–14225.', url: 'https://doi.org/10.1039/D2SC04638E' },
+            { n: 11, type: 'pre', cat: 'synthesis', title: 'A Vicinal Diol Approach for the Total Synthesis of Molestin E, <i>ent</i>-Sinulacembranolide A and <i>ent</i>-Sinumaximol A', authors: 'O. Hoff, <b>N. Kratena</b>, D. Aynetdinova, K. E. Christensen, T. J. Donohoe', cite: '<i>Chem. Eur. J.</i> <b>2022</b>, 28, e202202464.', url: 'https://doi.org/10.1002/chem.202202464' },
+            { n: 10, type: 'pre', cat: 'methodology', title: 'Evolution of the Dearomative Functionalization of Activated Quinolines and Isoquinolines: Expansion of the Electrophile Scope', authors: 'M. Kischkewitz, B. Marinic, <b>N. Kratena</b>, Y. Lai, H. B. Hepburn, M. Dow, K. E. Christensen, T. J. Donohoe', cite: '<i>Angew. Chem. Int. Ed.</i> <b>2022</b>, 61, e202204682.', url: 'https://doi.org/10.1002/anie.202204682' },
+            { n: 9, type: 'pre', cat: 'synthesis', title: 'A Unified Approach to Phytosiderophore Natural Products', authors: '<b>N. Kratena</b>, T. Gökler, L. Maltrovsky, E. Oburger, C. Stanetty', cite: '<i>Chem. Eur. J.</i> <b>2021</b>, 27, 577–580.', url: 'https://doi.org/10.1002/chem.202004004' },
+            { n: 8, type: 'pre', cat: 'synthesis', title: 'Synthesis of Human Long-Term Metabolites of Dehydrochloromethyltestosterone and Oxymesterone', authors: '<b>N. Kratena</b>, S. Pfeffer, V. S. Enev, G. Gmeiner, P. Gärtner', cite: '<i>Steroids</i> <b>2020</b>, 164, 108716.', url: 'https://doi.org/10.1016/j.steroids.2020.108716' },
+            { n: 7, type: 'pre', cat: 'misc', title: 'Development and Validation of a Simple Online-SPE Method Coupled to High-Resolution Mass Spectrometry for the Analysis of Stanozolol-N-Glucuronides in Urine Samples', authors: 'L. Göschl, G. Gmeiner, V. S. Enev, <b>N. Kratena</b>, P. Gärtner, G. Forsdahl', cite: '<i>Drug Test. Anal.</i> <b>2020</b>, 12, 1031–1040.', url: 'https://doi.org/10.1002/dta.2805' },
+            { n: 6, type: 'pre', cat: 'synthesis', title: 'Synthesis of a Human Long-Term Oxymetholone Metabolite', authors: '<b>N. Kratena</b>, N. Biedermann, B. Stojanovic, L. Göschl, M. Weil, V. S. Enev, G. Gmeiner, P. Gärtner', cite: '<i>Steroids</i> <b>2019</b>, 150, 108430.', url: 'https://doi.org/10.1016/j.steroids.2019.108430' },
+            { n: 5, type: 'pre', cat: 'synthesis', title: 'Synthesis and Characterization of Stanozolol N-Glucuronide Metabolites', authors: '<b>N. Kratena</b>, V. S. Enev, G. Gmeiner, P. Gärtner', cite: '<i>Monatsh. Chem.</i> <b>2019</b>, 150, 843–848.', url: 'https://doi.org/10.1007/s00706-019-02424-4' },
+            { n: 4, type: 'pre', cat: 'chembio', title: 'Magnolol Dimer-Derived Fragments as PPARγ-Selective Probes', authors: 'D. Dreier, M. Resetar, V. Temml, L. Rycek, <b>N. Kratena</b>, M. Schnürch, D. Schuster, V. Dirsch, M. D. Mihovilovic', cite: '<i>Org. Biomol. Chem.</i> <b>2018</b>, 16, 7019–7028.', url: 'https://doi.org/10.1039/C8OB01745J' },
+            { n: 3, type: 'pre', cat: 'synthesis', title: 'Synthesis and Structural Elucidation of a Dehydrochloromethyltestosterone Metabolite', authors: '<b>N. Kratena</b>, S. M. Pilz, M. Weil, G. Gmeiner, V. S. Enev, P. Gärtner', cite: '<i>Org. Biomol. Chem.</i> <b>2018</b>, 16, 2508–2521.', url: 'https://doi.org/10.1039/C8OB00122G' },
+            { n: 2, type: 'pre', cat: 'synthesis', title: 'Synthesis of Two Epimeric Long-Term Metabolites of Oxandrolone', authors: '<b>N. Kratena</b>, B. Stöger, M. Weil, V. S. Enev, P. Gärtner', cite: '<i>Tetrahedron Lett.</i> <b>2017</b>, 58, 1316–1318.', url: 'https://doi.org/10.1016/j.tetlet.2017.02.048' },
+            { n: 1, type: 'pre', cat: 'synthesis', title: 'Synthesis of 17β-Hydroxymethyl-17α-methyl-18-norandrosta-1,4,13-trien-3-one: A Long-Term Metandienone Metabolite', authors: '<b>N. Kratena</b>, V. S. Enev, G. Gmeiner, P. Gärtner', cite: '<i>Steroids</i> <b>2016</b>, 115, 75–79.', url: 'https://doi.org/10.1016/j.steroids.2016.08.013' },
+        ];
+
+        /* =========================================================
+           RENDERING
+           ========================================================= */
+        const svg = (paths) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">${paths}</svg>`;
+        const CATS = {
+            synthesis:   { label: 'Total Synthesis', glyph: svg('<path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>'), chip: 'bg-amber-100 text-amber-700', on: 'bg-amber-500 border-amber-500 text-white' },
+            methodology: { label: 'Methodology',     glyph: svg('<path d="M2 12h14"/><path d="m12 7 5 5-5 5"/><path d="M20 5v14"/>'), chip: 'bg-sky-100 text-sky-700', on: 'bg-sky-500 border-sky-500 text-white' },
+            chembio:     { label: 'Chemical Biology', glyph: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'), chip: 'bg-teal-100 text-teal-700', on: 'bg-teal-500 border-teal-500 text-white' },
+            ml:          { label: 'Machine Learning', glyph: svg('<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 6.8 10.2 11"/><path d="M7 17.2 10.2 13"/><path d="M14 12h3"/>'), chip: 'bg-violet-100 text-violet-700', on: 'bg-violet-500 border-violet-500 text-white' },
+            review:      { label: 'Review',          glyph: svg('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'), chip: 'bg-rose-100 text-rose-700', on: 'bg-rose-500 border-rose-500 text-white' },
+            misc:        { label: 'Misc',            glyph: svg('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>'), chip: 'bg-slate-200 text-slate-600', on: 'bg-slate-600 border-slate-600 text-white' },
+        };
+        const linkIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
+
+        function initials(name) {
+            return name.replace(/(Dr\.|Dipl\.-Ing\.|, ?MSc|BSc)/g, '').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('');
+        }
+
+        function renderTeam() {
+            document.getElementById('team-grid').innerHTML = TEAM.map(g => `
+                <div class="reveal">
+                    <h3 class="text-sm font-semibold tracking-widest uppercase text-slate-400 mb-5">${g.group}</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+                        ${g.members.map(m => `
+                            <div class="group text-center p-6 rounded-2xl bg-slate-50 ring-1 ring-slate-200 hover:ring-teal-300 hover:bg-white hover:shadow-lg transition-all">
+                                <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 ring-4 ring-white shadow-md bg-gradient-to-br from-teal-400 to-violet-500 flex items-center justify-center">
+                                    ${m.photo
+                                        ? `<img src="./${m.photo}" alt="${m.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">`
+                                        : `<span class="font-display text-2xl font-bold text-white">${initials(m.name)}</span>`}
+                                </div>
+                                <p class="font-semibold text-slate-900">${m.name}</p>
+                            </div>`).join('')}
+                    </div>
+                </div>`).join('');
+        }
+
+        function glyph(cat, size = 'w-9 h-9') {
+            const c = CATS[cat];
+            return `<span title="${c.label}" class="${size} rounded-lg ${c.chip} flex items-center justify-center flex-shrink-0">${c.glyph}</span>`;
+        }
+
+        function pubRow(p, opts = {}) {
+            const indep = p.type === 'independent' || opts.preprint;
+            const right = p.url
+                ? `<a href="${p.url}" target="_blank" rel="noreferrer" class="flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-700 text-xs font-bold rounded-full transition-colors flex-shrink-0">${opts.preprint ? 'Preprint' : 'Link'} ${linkIcon}</a>`
+                : `<span class="px-3 py-1 bg-violet-50 text-violet-700 text-xs font-bold rounded-full flex-shrink-0">Coming soon</span>`;
+            return `
+                <div class="flex gap-4 p-4 rounded-xl ${indep ? 'bg-white ring-1 ring-slate-200' : ''} hover:bg-white hover:ring-1 hover:ring-teal-200 hover:shadow-sm transition-all items-start">
+                    <div class="flex flex-col gap-1.5 flex-shrink-0">${glyph(p.cat)}${p.review ? glyph('review') : ''}</div>
+                    <div class="flex-grow min-w-0">
+                        <p class="font-semibold text-slate-900 leading-snug">${p.n ? `<span class="font-mono text-sm ${indep ? 'text-teal-600' : 'text-slate-400'} mr-1.5">${p.n}.</span>` : ''}${p.title}</p>
+                        <p class="mt-1 ${indep ? 'text-slate-600' : 'text-slate-500'} text-sm">${p.authors}, ${p.cite}</p>
+                    </div>
+                    ${right}
+                </div>`;
+        }
+
+        function renderFilters(active) {
+            const count = k => PUBS.concat(PREPRINTS).filter(p => p.cat === k || (k === 'review' && p.review)).length;
+            const btn = (k, inner, on, onCls) => `<button data-filter="${k}" class="pub-filter inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-sm font-medium border transition-colors ${on ? onCls : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">${inner}</button>`;
+            document.getElementById('pub-filters').innerHTML =
+                btn('all', `<span class="pl-1.5">All</span><span class="opacity-60">${PUBS.length + PREPRINTS.length}</span>`, active === 'all', 'bg-slate-900 border-slate-900 text-white') +
+                Object.entries(CATS).map(([k, c]) => btn(k,
+                    `<span class="w-6 h-6 rounded-full ${active === k ? 'bg-white/20 text-white' : c.chip} flex items-center justify-center [&>svg]:h-3.5 [&>svg]:w-3.5">${c.glyph}</span>${c.label}<span class="opacity-60">${count(k)}</span>`,
+                    active === k, c.on)).join('');
+            document.querySelectorAll('.pub-filter').forEach(b => b.addEventListener('click', () => renderPubs(b.dataset.filter)));
+        }
+
+        function renderPubs(filter) {
+            const match = p => filter === 'all' || p.cat === filter || (filter === 'review' && p.review);
+            const pre = PREPRINTS.filter(match);
+            document.getElementById('pub-preprints').innerHTML = pre.length
+                ? '<div class="mb-8"><h3 class="text-sm font-semibold tracking-widest uppercase text-slate-400 pb-3">Preprints</h3><div class="space-y-3">' + pre.map(p => pubRow(p, { preprint: true })).join('') + '</div></div>'
+                : '';
+            let lastType = null;
+            const list = PUBS.filter(match);
+            document.getElementById('pub-list').innerHTML = list.length ? list.map(p => {
+                let header = '';
+                if (p.type !== lastType) {
+                    header = p.type === 'independent'
+                        ? '<h3 class="text-sm font-semibold tracking-widest uppercase text-slate-400 pt-2 pb-1">Independent work <span class="normal-case tracking-normal font-normal">(2023 – present)</span></h3>'
+                        : `<h3 class="text-sm font-semibold tracking-widest uppercase text-slate-400 ${lastType ? 'pt-8' : 'pt-2'} pb-1">Pre-independent work</h3>`;
+                    lastType = p.type;
+                }
+                return header + pubRow(p);
+            }).join('') : '';
+            renderFilters(filter);
+        }
+
+        renderTeam();
+        renderPubs('all');
         document.getElementById('year').textContent = new Date().getFullYear();
 
-        // Mobile menu toggle
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            const menuIcon = document.getElementById('menu-icon');
-            const closeIcon = document.getElementById('close-icon');
-            
-            menu.classList.toggle('hidden');
-            menuIcon.classList.toggle('hidden');
-            closeIcon.classList.toggle('hidden');
+        /* ---------- Navigation ---------- */
+        const navbar = document.getElementById('navbar');
+        const mobileMenu = document.getElementById('mobile-menu');
+        function toggleMobileMenu(force) {
+            const open = force !== undefined ? force : mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !open);
+            document.getElementById('menu-icon').classList.toggle('hidden', open);
+            document.getElementById('close-icon').classList.toggle('hidden', !open);
         }
+        document.getElementById('menu-btn').addEventListener('click', () => toggleMobileMenu());
+        mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleMobileMenu(false)));
 
-        // Smooth scroll function
-        function scrollToSection(href) {
-            const element = document.querySelector(href);
-            if (element) {
-                const offset = 80;
-                const bodyRect = document.body.getBoundingClientRect().top;
-                const elementRect = element.getBoundingClientRect().top;
-                const elementPosition = elementRect - bodyRect;
-                const offsetPosition = elementPosition - offset;
+        function onScroll() {
+            const scrolled = window.scrollY > 40;
+            navbar.classList.toggle('bg-slate-950/90', scrolled);
+            navbar.classList.toggle('backdrop-blur', scrolled);
+            navbar.classList.toggle('shadow-lg', scrolled);
+            navbar.classList.toggle('border-b', scrolled);
+            navbar.classList.toggle('border-slate-800', scrolled);
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
 
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
+        // Highlight the nav link of the section in view
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sectionObserver = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+                }
+            });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        document.querySelectorAll('section[id], footer[id]').forEach(s => sectionObserver.observe(s));
+
+        // Scroll reveal
+        const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        /* ---------- Hero: drifting molecular graph ---------- */
+        (function () {
+            const canvas = document.getElementById('mol-canvas');
+            const ctx = canvas.getContext('2d');
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const colors = ['#fbbf24', '#2dd4bf', '#a78bfa', '#94a3b8', '#94a3b8', '#94a3b8'];
+            let w, h, nodes = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const LINK = 130;
+
+            function resize() {
+                w = canvas.offsetWidth; h = canvas.offsetHeight;
+                canvas.width = w * dpr; canvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const count = Math.round(Math.min(90, (w * h) / 16000));
+                nodes = Array.from({ length: count }, () => ({
+                    x: Math.random() * w, y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+                    r: 1.5 + Math.random() * 2.2,
+                    c: colors[Math.floor(Math.random() * colors.length)],
+                }));
             }
-        }
+
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const a = nodes[i], b = nodes[j];
+                        const d = Math.hypot(a.x - b.x, a.y - b.y);
+                        if (d < LINK) {
+                            ctx.strokeStyle = `rgba(148,163,184,${0.28 * (1 - d / LINK)})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                        }
+                    }
+                }
+                for (const n of nodes) {
+                    ctx.fillStyle = n.c; ctx.globalAlpha = 0.85;
+                    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            let running = false;
+            function step() {
+                if (document.hidden) { running = false; return; }
+                for (const n of nodes) {
+                    n.x += n.vx; n.y += n.vy;
+                    if (n.x < 0 || n.x > w) n.vx *= -1;
+                    if (n.y < 0 || n.y > h) n.vy *= -1;
+                }
+                draw();
+                requestAnimationFrame(step);
+            }
+            function start() { if (!running) { running = true; requestAnimationFrame(step); } }
+
+            resize();
+            window.addEventListener('resize', () => { resize(); if (reduced) draw(); });
+            if (reduced) { draw(); } else {
+                start();
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+            }
+        })();
     </script>
 </body>
 </html>
