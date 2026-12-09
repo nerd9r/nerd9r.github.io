@@ -145,13 +145,7 @@
     <section id="research" class="py-24 bg-white grid-bg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-3xl mb-20 reveal">
-                <p class="text-sm font-semibold tracking-widest uppercase text-teal-600 mb-3">Research</p>
-                <h2 class="font-display text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">Three pillars, one molecular question.</h2>
-                <p class="mt-6 text-lg text-slate-600 leading-relaxed">
-                    We make complex molecules efficiently, find out what they bind in cells, and use data-driven models to check
-                    that the structures we and others report are correct. Each pillar feeds the others: natural product scaffolds
-                    become probe libraries, and machine learning flags misassigned natural products for synthesis to revisit.
-                </p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-teal-600 tracking-tight">Research</h2>
             </div>
 
             <div class="space-y-28">
@@ -221,27 +215,14 @@
                         </div>
                         <h3 class="font-display text-3xl font-bold text-slate-900 mb-5">Data-centric machine learning for spectroscopy and structure elucidation</h3>
                         <p class="text-slate-600 leading-relaxed text-lg">
-                            Instead of modelling every physical effect, we bet on data: a large, carefully curated set of measured spectra
-                            already contains them. We build these datasets ourselves from the primary literature. Machine readers go
-                            through papers and their supporting information, and a chemist confirms every correction. So far that is
-                            1.46 million <sup>13</sup>C and 1.65 million <sup>1</sup>H NMR records, about 100,000 IR band lists and
-                            more than 26,000 UV/Vis reports.
-                        </p>
-                        <p class="mt-4 text-slate-600 leading-relaxed text-lg">
-                            On the NMR data we trained <strong class="text-slate-900">Simply2D</strong>, a set of 2D graph transformers.
-                            They predict shifts for <sup>13</sup>C, <sup>1</sup>H, <sup>11</sup>B, <sup>19</sup>F, <sup>29</sup>Si and
-                            <sup>31</sup>P, beat 3D and DFT-based models on unseen natural products at a fraction of the cost, and have
-                            already led to revised structures for eight natural products. The same network now carries over to IR and
-                            UV/Vis prediction. It also powers <strong class="text-slate-900">eluciDATA</strong>, which works the other
-                            way round: from a molecular formula and 1D NMR data it builds candidate structures, and Simply2D picks the one
-                            that fits the spectra.
+                            We take a data-centric approach to spectroscopy. From the chemical literature we curate large, high-quality
+                            datasets of measured spectra and use them to train fast, accurate prediction models. These tools support
+                            structure elucidation and help verify reported structures, flagging misassigned natural products for revision.
                         </p>
                         <div class="mt-6 flex flex-wrap gap-2">
                             <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Graph neural networks</span>
-                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Dataset curation</span>
-                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">NMR, IR &amp; UV/Vis prediction</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Spectra prediction</span>
                             <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Structure elucidation</span>
-                            <span class="px-3 py-1 text-xs font-medium rounded-full bg-violet-50 text-violet-800 border border-violet-200">Structure revision</span>
                         </div>
                         <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013622/v1" target="_blank" rel="noreferrer" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-700 hover:text-violet-900">
                             Key paper: <em class="font-normal">ChemRxiv</em> 2026
